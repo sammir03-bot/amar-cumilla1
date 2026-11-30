@@ -1,33 +1,30 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {getElectionDetail,getElectionSettings} from '../../../../lib/election';
-import ElectionLiveRefresh from '../../../../components/election-live-refresh';
+import ElectionPublication from '../../publication';
 import ElectionCentreBrowser from '../../../../components/election-centre-browser';
 import styles from '../../election.module.css';
 
 export const dynamic='force-dynamic';
 const upazilaName=(v:string)=>v==='daudkandi'?'দাউদকান্দি':'মেঘনা';
-const formatTime=(value:string|null)=>value?new Date(value).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'ফল আসেনি';
 
 export default async function UnionElection({params}:{params:Promise<{upazila:string;union:string}>}){
   const {upazila,union}=await params;
-  const settings=await getElectionSettings();
-  if(settings&&!settings.public_enabled)notFound();
-  const data=await getElectionDetail(upazila,union);
-  if(!data)notFound();
-  const live=!!settings?.live_mode;
+  const scope = upazila + '/' + union;
+  const settings = await getElectionSettings().catch(() => undefined);
+  if (settings === undefined) return <ElectionPublication key={scope}/>;
+  if (settings && !settings.public_enabled) notFound();
+  const data = await getElectionDetail(upazila, union).catch(() => undefined);
+  if (data === undefined) return <ElectionPublication key={scope}/>;
+  if (!data) notFound();
   const pct=data.centres.length?Math.round(data.centresReported/data.centres.length*100):0;
   const hasResults=data.centresReported>0;
   const winnerLabel=data.election.status==='official'?'অফিসিয়াল ফল':'বর্তমান অবস্থান';
-  return <div className={styles.page}>
-    {live&&<ElectionLiveRefresh seconds={15}/>} 
-    <section className={styles.hero}><div className={styles.heroInner}>
-      <span className={styles.live}><i/>{live?'LIVE RESULT':'RESULT PAGE'}</span>
-      <h1>{data.election.union_name}</h1>
-      <p>{upazilaName(data.election.upazila)} উপজেলা · {data.election.title}</p>
-      <div className={styles.meta}><span>{data.centresReported}/{data.centres.length} কেন্দ্র</span><span>{pct}% রিপোর্টিং</span><span>{data.election.status==='official'?'অফিসিয়াল':'সংগৃহীত ফলাফল'}</span><span>সর্বশেষ {formatTime(data.lastUpdated)}</span></div>
-    </div></section>
-    <div className={styles.notice}>{settings?.note??'সংগৃহীত লাইভ ফলাফল; সংশ্লিষ্ট রিটার্নিং অফিসার বা নির্বাচন কমিশনের আনুষ্ঠানিক ঘোষণাই চূড়ান্ত।'}</div>
+  return <ElectionPublication key={scope} data={{
+    title: data.election.union_name, reported: data.centresReported, total: data.centres.length,
+    updated: data.lastUpdated, live: !!settings?.live_mode, official: data.election.status === 'official',
+    context: upazilaName(upazila) + ' উপজেলা · ' + data.election.title, note: settings?.note,
+  }}>
     <section className={styles.content}>
       <Link href="/election" className={styles.back}>← সব ইউনিয়নের ফলাফল</Link>
 
@@ -48,5 +45,5 @@ export default async function UnionElection({params}:{params:Promise<{upazila:st
 
       <ElectionCentreBrowser centres={data.centres}/>
     </section>
-  </div>;
+  </ElectionPublication>;
 }
