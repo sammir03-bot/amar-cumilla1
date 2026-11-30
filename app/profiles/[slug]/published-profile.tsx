@@ -8,8 +8,8 @@ function biographyParagraphs(text: string) {
     if (line.length <= 420) return [line];
     const paragraphs: string[] = [];
     let paragraph = '';
-    for (const sentence of line.split(/(?<=[।!?])|(?<=\.)\s+(?=[A-Z])/u)) {
-      if (paragraph.length >= 260) {
+    for (const sentence of line.split(/(?<=[।!?])|(?<=\.)(?=\s+[A-Z])/u)) {
+      if (paragraph.length >= 260 && sentence.trim()) {
         paragraphs.push(paragraph.trim());
         paragraph = '';
       }

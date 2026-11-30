@@ -34,8 +34,7 @@
   .liveTakeover { order: -2; }
   .hero { order: -1; }
   .latestSection { order: 1; }
-  .latestSection ~ section:last-child, .areaSection { order: 2; }
-  .page > section:has(+ .areaSection) { order: 2; }
+  .engagementSection, .areaSection { order: 2; }
   .heroInner { display: flex; flex-direction: column; }
   .heroCollage { order: 1; width: 100%; }
   .heroIntro { order: 2; width: 100%; }
