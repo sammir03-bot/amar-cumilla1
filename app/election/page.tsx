@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {getElectionOverview,getElectionSettings} from '../../lib/election';
-import ElectionLiveRefresh from '../../components/election-live-refresh';
+import ElectionPublication from './publication';
 import styles from './election.module.css';
 
 export const dynamic='force-dynamic';
@@ -13,24 +13,25 @@ const statusName:Record<string,string>={setup:'প্রস্তুতি',live
 const formatTime=(value:string|null)=>value?new Date(value).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'ফল আসেনি';
 
 export default async function ElectionPage(){
-  const settings=await getElectionSettings();
-  if(settings&&!settings.public_enabled)notFound();
-  const overview=await getElectionOverview();
-  const live=!!settings?.live_mode;
-  const electionDay=settings?.election_day?new Date(`${settings.election_day}T00:00:00+06:00`).toLocaleDateString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',year:'numeric'}):null;
-  return <div className={styles.page}>
-    {live&&<ElectionLiveRefresh seconds={15}/>} 
-    <section className={styles.hero}>
-      <div className={styles.heroInner}>
-        <span className={styles.live}><i/>{live?'LIVE RESULT':'ELECTION RESULTS'}</span>
-        <h1>{settings?.headline??'ইউনিয়ন নির্বাচন ফলাফল'}</h1>
-        <p>দাউদকান্দি ও মেঘনার প্রতিটি ইউনিয়নের ফল আলাদা করে দেখুন। কেন্দ্রভিত্তিক ফল যোগ হওয়ার সাথে সাথে ইউনিয়নের মোট ফল স্বয়ংক্রিয়ভাবে পরিবর্তিত হবে।</p>
-        <div className={styles.meta}><span>দাউদকান্দি</span><span>মেঘনা</span>{electionDay&&<span>ভোটের দিন {electionDay}</span>}<span>{live?'১৫ সেকেন্ড পরপর আপডেট':'ফলাফল অপেক্ষমাণ'}</span></div>
-      </div>
-    </section>
-    <div className={styles.notice}>{settings?.note??'সংগৃহীত লাইভ ফলাফল; সংশ্লিষ্ট রিটার্নিং অফিসার বা নির্বাচন কমিশনের আনুষ্ঠানিক ঘোষণাই চূড়ান্ত।'}</div>
-    <section className={styles.content}>
-      {overview.length?<div className={styles.grid}>{overview.map(item=>{
+  const settings = await getElectionSettings().catch(() => undefined);
+  if (settings === undefined) return <ElectionPublication/>;
+  if (settings && !settings.public_enabled) notFound();
+  const overview = await getElectionOverview().catch(() => undefined);
+  if (!overview) return <ElectionPublication/>;
+  const reported = overview.reduce((sum, row) => sum + row.centresReported, 0);
+  const total = overview.reduce((sum, row) => sum + row.centresTotal, 0);
+  const updates = overview.flatMap(row => row.lastUpdated ? [row.lastUpdated] : []);
+  const updated = updates.reduce<string | null>((latest, time) =>
+    !latest || Date.parse(time) > Date.parse(latest) ? time : latest, null);
+  const electionDay = settings?.election_day && new Date(settings.election_day + 'T00:00:00+06:00')
+    .toLocaleDateString('bn-BD', {timeZone:'Asia/Dhaka', year:'numeric', month:'long', day:'numeric'});
+  return <ElectionPublication data={{
+    title: 'ইউনিয়ন নির্বাচন ফলাফল', reported, total, updated, live: !!settings?.live_mode,
+    official: overview.length > 0 && overview.every(item => item.election.status === 'official'),
+    note: settings?.note, context: electionDay ? 'ভোটের দিন ' + electionDay : undefined,
+  }}>
+    {overview.length > 0 && <section className={styles.content}>
+      <div className={styles.grid}>{overview.map(item=>{
         const pct=item.centresTotal?Math.round(item.centresReported/item.centresTotal*100):0;
         const leader=item.candidates[0];
         const noResults=item.centresReported===0;
@@ -42,7 +43,7 @@ export default async function ElectionPage(){
           <div className={styles.leader}>{!leader?<><strong>প্রার্থী তালিকা এখনো প্রকাশিত হয়নি</strong><span>ঘোষিত প্রার্থীদের নাম এখানে দেখা যাবে</span></>:noResults?<><strong>ফল আসা শুরু হয়নি</strong><span>কেন্দ্রের ফল প্রকাশ হলে এখানে দেখা যাবে</span></>:item.tied?<><strong>সমান ভোট</strong><span>শীর্ষ প্রার্থীরা {leader.votes.toLocaleString('bn-BD')} ভোটে সমান</span></>:<><strong>{leader.name}</strong><span>{leader.votes.toLocaleString('bn-BD')} ভোট{leader.symbol?` · ${leader.symbol}`:''}{item.candidates.length>1?` · ব্যবধান ${item.leadMargin.toLocaleString('bn-BD')}`:''}</span></>}</div>
           <div className={styles.lastUpdate}>সর্বশেষ আপডেট: {formatTime(item.lastUpdated)}</div>
           <div className={styles.arrow}><span>ইউনিয়নের বিস্তারিত ফল</span><b>→</b></div>
-        </Link>})}</div>:<div className={styles.empty}><h2>ফলাফল প্রকাশের অপেক্ষায়</h2><p>এখনো কোনো ইউনিয়ন নির্বাচনের ফলাফল প্রকাশিত হয়নি। নির্বাচন ঘোষিত হলে ইউনিয়নভিত্তিক ফলাফল এখানেই প্রকাশ করা হবে।</p></div>}
-    </section>
-  </div>;
+        </Link>})}</div>
+    </section>}
+  </ElectionPublication>;
 }

@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import Link from 'next/link';
 import {Suspense} from 'react';
 import {getElectionSettings} from '../lib/election';
+import PublicNavigation from '../components/public-navigation';
 import './globals.css';
 import './site-modern.css';
 import './nav-icons.css';
@@ -60,6 +61,7 @@ export default function Layout({children}:{children:React.ReactNode}){
   return <html lang="bn"><body>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:websiteJson}}/>
     <Suspense fallback={null}><ElectionBanner/></Suspense>
+    <PublicNavigation items={allItems}>
     <header className="site-header">
       <div className="header-inner">
         <Link className="brand brand-logo-only" href="/" aria-label="Amar Cumilla–1 — Home">
@@ -73,6 +75,7 @@ export default function Layout({children}:{children:React.ReactNode}){
         </details>
       </div>
     </header>
+    </PublicNavigation>
 
     <main id="main">{children}</main>
 

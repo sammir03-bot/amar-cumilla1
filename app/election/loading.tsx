@@ -1,5 +1,5 @@
-import PageSkeleton from '../../components/page-skeleton';
+import ElectionPublication from './publication';
 
 export default function Loading() {
-  return <PageSkeleton cards={3}/>;
+  return <ElectionPublication loading/>;
 }

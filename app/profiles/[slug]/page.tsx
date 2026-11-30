@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {getProfile,profileArea,profilePhoto} from '../../../lib/profiles';
-import ProfileView from '../../../components/profile-view';
+import PublishedProfile from './published-profile';
 
 export const dynamic='force-dynamic';
 const siteUrl='https://amar-cumilla1.vercel.app';
@@ -39,5 +39,5 @@ export default async function ProfilePage({params}:{params:Promise<{slug:string}
   },
  };
  const json=JSON.stringify(schema).replace(/</g,'\\u003c');
- return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:json}}/><ProfileView profile={profile} image={image}/></>;
+ return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:json}}/><PublishedProfile profile={profile} image={image}/></>;
 }
