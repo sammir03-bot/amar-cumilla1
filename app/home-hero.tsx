@@ -25,10 +25,6 @@ export default function HomeHero() {
             sizes="(max-width: 699px) calc(100vw - 46px), 53vw"
             loading="eager" fetchPriority="high" alt="দাউদকান্দিতে স্থানীয় জনসমাগম ও কার্যক্রমের দৃশ্য"/>
         </figure>
-        <figure className={styles.heroSecondaryPhoto}>
-          <Image src="/leaders-image" width={1536} height={1152}
-            sizes="(max-width: 699px) 38vw, 22vw" alt="স্থানীয় নেতৃত্বের দলীয় ছবি"/>
-        </figure>
       </div>
     </div>
   </section>;

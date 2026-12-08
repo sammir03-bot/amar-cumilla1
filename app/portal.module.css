@@ -70,22 +70,11 @@
 .heroSecondary { border: 1px solid #d7e4d399; color: #fff9e9; }
 .heroPrimary:hover { background: #ffe098; }
 .heroSecondary:hover { background: #ffffff18; }
-.collage { position: relative; min-width: 0; padding: 5px 10px 34px 0; }
+.collage { min-width: 0; padding: 7px 4px; }
 .collage figure { margin: 0; overflow: hidden; background: #174d3d; }
 .heroPrimaryPhoto { aspect-ratio: 1.55; border: 1px solid #f1d18b; border-radius: 18px 4px 18px 4px; transform: rotate(-2deg); }
 .collage img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.heroSecondaryPhoto {
-  width: 42%;
-  aspect-ratio: 1.36;
-  border: 3px solid #fbebc3;
-  border-radius: 3px 12px 3px 12px;
-  position: absolute;
-  bottom: 1px;
-  right: 0;
-  transform: rotate(5deg);
-  box-shadow: 0 8px 34px #021c14a0;
-}
-.heroSecondaryPhoto img { object-position: center 35%; }
+
 
 .jumpLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding-block: 14px; }
 .jumpLinks > a { color: var(--portal-green); padding-inline: 11px; }
@@ -206,7 +195,6 @@
 @media (min-width: 700px) {
   .heroInner { min-height: min(720px, calc(100svh - 74px)); grid-template-columns: .9fr 1.1fr; align-items: center; }
   .heroCopy h1 { font-size: clamp(45px, 7.1vw, 93px); }
-  .collage { padding-bottom: 43px; }
   .electionGrid, .editorialGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mediaGrid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .serviceGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
