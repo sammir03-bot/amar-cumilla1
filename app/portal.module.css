@@ -1,0 +1,219 @@
+.home, .innerPage {
+  --portal-ink: #102c23;
+  --portal-green: #073c30;
+  --portal-gold: #efc451;
+  --portal-cream: #f9f5e9;
+  --portal-line: #e0ded0;
+  --portal-muted: #4d6259;
+  color: var(--portal-ink);
+}
+
+.home { background: var(--portal-cream); }
+.shell { width: min(100%, 1240px); margin-inline: auto; padding-inline: clamp(18px, 4vw, 48px); }
+.section { padding-block: clamp(34px, 6vw, 78px); }
+.section h2, .electionHead h2, .innerPage h1 {
+  margin: 0;
+  font-size: clamp(28px, 4.3vw, 55px);
+  line-height: 1.23;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.section h3, .electionCard h3 { font-size: clamp(20px, 2.25vw, 29px); line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
+.heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 22px; }
+.heading > *, .electionHead > *, .subhead > * { min-width: 0; }
+
+.hero { padding: 0; position: relative; overflow: hidden; background: #06362b; color: #fff9e9; isolation: isolate; }
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 90% 5%, #1d6350 0, transparent 58%),
+    radial-gradient(ellipse at 85% 95%, #79723c 0, transparent 40%),
+    linear-gradient(145deg, #041e17, #073d2d 58%, #104837);
+  opacity: .8;
+}
+.heroInner {
+  min-height: calc(100svh - 60px);
+  display: grid;
+  align-content: center;
+  gap: clamp(28px, 5vw, 54px);
+  padding-block: 44px 52px;
+}
+.heroCopy { min-width: 0; }
+.heroCopy > span, .heroCopy h1 {
+  display: block;
+  font-family: system-ui, sans-serif;
+  font-weight: 950;
+  letter-spacing: -.062em;
+  line-height: .92;
+}
+.heroCopy > span { font-size: clamp(28px, 6vw, 68px); }
+.heroCopy h1 { margin: 3px 0 8px; color: #ffdb75; font-size: clamp(47px, 11.6vw, 83px); }
+.heroCopy > strong { display: block; font-size: clamp(19px, 3vw, 33px); line-height: 1.35; }
+.heroCopy p { max-width: 38ch; color: #f3f4e6; margin: 14px 0 22px; font-size: clamp(16px, 2vw, 20px); line-height: 1.66; }
+.heroActions { display: flex; flex-wrap: wrap; gap: 10px; }
+.heroActions > a, .softButton, .jumpLinks > a, .electionLinks > a, .subhead > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.42;
+}
+.heroActions > a { min-height: 52px; flex: 1 1 130px; max-width: 220px; }
+.heroPrimary { border: 1px solid var(--portal-gold); background: var(--portal-gold); color: #102b22; }
+.heroSecondary { border: 1px solid #d7e4d399; color: #fff9e9; }
+.heroPrimary:hover { background: #ffe098; }
+.heroSecondary:hover { background: #ffffff18; }
+.collage { position: relative; min-width: 0; padding: 5px 10px 34px 0; }
+.collage figure { margin: 0; overflow: hidden; background: #174d3d; }
+.heroPrimaryPhoto { aspect-ratio: 1.55; border: 1px solid #f1d18b; border-radius: 18px 4px 18px 4px; transform: rotate(-2deg); }
+.collage img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.heroSecondaryPhoto {
+  width: 42%;
+  aspect-ratio: 1.36;
+  border: 3px solid #fbebc3;
+  border-radius: 3px 12px 3px 12px;
+  position: absolute;
+  bottom: 1px;
+  right: 0;
+  transform: rotate(5deg);
+  box-shadow: 0 8px 34px #021c14a0;
+}
+.heroSecondaryPhoto img { object-position: center 35%; }
+
+.jumpLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding-block: 14px; }
+.jumpLinks > a { color: var(--portal-green); padding-inline: 11px; }
+.jumpLinks > a:hover, .subhead > a:hover, .electionLinks > a:hover { background: #e7eee7; }
+.softButton { background: #fffdf5; color: var(--portal-green); border: 1px solid #a8b6a9; }
+.softButton:hover { background: #edf2e6; }
+.kicker { margin: 0 0 4px; font-size: 15px; font-weight: 750; color: var(--portal-muted); }
+.electionBand { padding-inline: 0; padding-block: clamp(36px, 6vw, 74px); background: #0a3d30; color: #fff9e8; }
+.electionHead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+.electionHead .kicker { color: #f3d57e; }
+.electionGrid, .editorialGrid, .mediaGrid { display: grid; gap: 14px; }
+.electionCard { padding: clamp(17px, 3vw, 28px); min-width: 0; border: 1px solid #f0dfb1; border-radius: 15px; color: var(--portal-ink); background: #fffaf0; }
+.electionCard h3 { color: var(--portal-green); margin-bottom: 12px; }
+.electionDate { margin: 0 0 12px; color: var(--portal-green); font-weight: 750; }
+.electionCard .peopleGrid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.electionLinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.electionLinks > a { color: #fff0c8; }
+.electionLinks > a:hover { background: #ffffff1a; }
+.live { display: inline-block; color: #8f1630; font-weight: 800; margin-bottom: 6px; }
+.note, .empty { margin: 0; color: var(--portal-muted); font-size: 15px; line-height: 1.65; }
+.note { margin-top: 14px; }
+
+.subhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 10px; margin-bottom: 6px; }
+.subhead > a { color: var(--portal-green); padding-inline: 8px; }
+.editorialGrid > section, .mediaGrid > section {
+  background: #fffefa;
+  border: 1px solid var(--portal-line);
+  border-radius: 16px;
+  padding: clamp(15px, 2.5vw, 23px);
+  min-width: 0;
+}
+.storyList, .peopleGrid, .areaGrid, .serviceGrid, .photoGrid { list-style: none; margin: 0; padding: 0; }
+.storyList li + li { border-top: 1px solid var(--portal-line); }
+.storyLink, .person, .areaCard, .service {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 54px;
+  overflow-wrap: anywhere;
+}
+.storyLink { padding: 10px 5px; }
+.storyLink > div:not(.storyThumb), .person > div:not(.portrait), .areaCard > div, .service > div { flex: 1; min-width: 0; }
+.storyLink > span:last-child, .person .arrow, .areaCard > span, .service > span { flex: none; color: #386451; font-size: 19px; }
+.storyLink strong, .person strong, .areaCard strong { display: block; font-size: 16px; font-weight: 800; line-height: 1.43; }
+.storyLink small, .storyLink time, .person small, .areaCard small, .photoCard small {
+  display: block;
+  color: var(--portal-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.storyLink:hover strong, .person:hover strong, .areaCard:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.storyThumb { width: 65px; aspect-ratio: 1.2; flex: none; overflow: hidden; border-radius: 6px; }
+.storyThumb img, .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.play { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #f3e7c6; color: #073c30; font-size: 14px; }
+.peopleGrid, .areaGrid, .serviceGrid, .photoGrid { display: grid; gap: 10px; }
+.person, .areaCard, .service { padding: 12px; height: 100%; border: 1px solid var(--portal-line); background: #fffefa; border-radius: 10px; }
+.person > div > span { display: block; color: var(--portal-green); line-height: 1.5; font-size: 14px; }
+.portrait { width: 66px; aspect-ratio: 4 / 5; flex: none; overflow: hidden; border-radius: 6px; background: #e7ece3; }
+.portrait img { object-position: center 25%; }
+
+.areaBand { padding: 0; background: #eaf0e7; }
+.areaControls { display: flex; align-items: end; flex-wrap: wrap; gap: 10px 18px; }
+.areaSearch { display: grid; flex: 1 1 210px; gap: 3px; max-width: 360px; font-weight: 700; font-size: 15px; }
+.areaSearch input {
+  margin: 0;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 8px 12px;
+  border: 1px solid #829889;
+  border-radius: 9px;
+  background: #fffefa;
+  color: #142e25;
+  font: inherit;
+  font-size: 16px;
+}
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button {
+  min-height: 46px;
+  padding: 7px 11px;
+  border: 1px solid #879c8f;
+  border-radius: 8px;
+  background: #fffefa;
+  color: var(--portal-green);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.filters button[aria-pressed='true'] { background: var(--portal-green); color: #fff; border-color: var(--portal-green); }
+.areaCount { color: var(--portal-muted); font-size: 14px; margin: 14px 0 8px; }
+.areaGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.areaCard { padding: 10px; min-height: 76px; gap: 5px; }
+.areaCard > span { font-size: 16px; }
+
+.serviceBand { padding: 0; background: #f0e5c7; }
+.service { min-height: 110px; padding: 16px; }
+.service h3 { font-size: 19px; }
+.service p { margin: 4px 0 0; font-size: 15px; color: var(--portal-muted); line-height: 1.57; }
+.service:hover { border-color: #386451; }
+.outreachGrid { display: grid; gap: 10px; margin-top: 12px; }
+.photoCard { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 10px; background: #fffefa; border: 1px solid var(--portal-line); }
+.photoCard:hover strong { text-decoration: underline; }
+.galleryImage { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #dfe9de; }
+.galleryImage img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.photoCard > div:last-child { padding: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.photoCard small { margin-top: 4px; }
+.innerPage { padding-block: 30px 52px; }
+.innerPage .section + .section { border-top: 1px solid var(--portal-line); }
+.innerPage .section h2 { margin-bottom: 18px; }
+.innerPage .outreachGrid { max-width: 940px; }
+
+@media (min-width: 520px) {
+  .peopleGrid, .photoGrid, .outreachGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .outreachGrid .photoGrid { grid-template-columns: minmax(0, 1fr); }
+  .areaGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 700px) {
+  .heroInner { min-height: min(720px, calc(100svh - 74px)); grid-template-columns: .9fr 1.1fr; align-items: center; }
+  .heroCopy h1 { font-size: clamp(45px, 7.1vw, 93px); }
+  .collage { padding-bottom: 43px; }
+  .electionGrid, .editorialGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mediaGrid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .serviceGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .areaGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .areaCard { padding-inline: 13px; }
+}
+
+@media (min-width: 1050px) {
+  .peopleGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

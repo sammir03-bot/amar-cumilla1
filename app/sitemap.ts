@@ -18,6 +18,8 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
     {url:`${base}/privacy`,changeFrequency:'monthly',priority:.5},
     {url:`${base}/sections/event`,changeFrequency:'daily',priority:.8},
     {url:`${base}/sections/leader`,changeFrequency:'weekly',priority:.7},
+    {url:`${base}/media`,changeFrequency:'weekly',priority:.7},
+    {url:`${base}/sections/archive`,changeFrequency:'weekly',priority:.7},
     {url:`${base}/sections/gallery`,changeFrequency:'weekly',priority:.6},
     {url:`${base}/sections/document`,changeFrequency:'weekly',priority:.7},
     {url:`${base}/contact`,changeFrequency:'monthly',priority:.5},

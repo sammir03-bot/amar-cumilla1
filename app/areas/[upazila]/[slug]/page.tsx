@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {upazilaNames} from '../../../../lib/areas';
 import {getAreas,getPosts} from '../../../../lib/content';
+import {approvedAreaPhoto} from '../../../../components/public-photo-audit';
 import {PostCards} from '../../../../components/posts';
 import styles from '../../areas.module.css';
 
@@ -17,13 +18,15 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   const title=`${a.name} | ${upazila}, কুমিল্লা-১`;
   const description=(a.description||`${a.name}, ${upazila} উপজেলার পরিচিতি, স্থানীয় তথ্য, প্রতিষ্ঠান ও সেবাসংক্রান্ত প্রকাশিত তথ্য।`).replace(/\s+/g,' ').trim().slice(0,155);
   const url=`https://amar-cumilla1.vercel.app/areas/${a.upazila}/${a.slug}`;
-  return {title,description,alternates:{canonical:url},openGraph:{type:'website',url,title,description,images:a.image_url?[{url:a.image_url,alt:`${a.name} এলাকার ছবি`}]:undefined}};
+  const photo = approvedAreaPhoto(a);
+  return {title,description,alternates:{canonical:url},openGraph:{type:'website',url,title,description,images:photo?[{url:photo,alt:`${a.name} এলাকার ছবি`}]:undefined}};
 }
 
 export default async function Area({params}:Props){
   const p=await params;
   const a=(await getAreas()).find(a=>a.upazila===p.upazila&&a.slug===p.slug);
   if(!a)notFound();
+  const photo = approvedAreaPhoto(a);
   const areaKey=a.upazila+'/'+a.slug;
   const [{posts},{posts:leaders}]=await Promise.all([getPosts(undefined,areaKey),getPosts('leader',areaKey)]);
   const sortedLeaders=[...leaders].sort((x,y)=>{
@@ -41,8 +44,8 @@ export default async function Area({params}:Props){
     <div className={styles.top}><Link className={styles.back} href={'/areas?upazila='+a.upazila}>← {upazila} উপজেলার সব এলাকা</Link><span className={styles.count}>{a.kind==='municipality'?'পৌরসভা':'ইউনিয়ন'} · যাচাইকৃত তথ্য</span></div>
 
     <section className={styles.hero}>
-      {a.image_url?<img className={styles.heroImage} src={a.image_url} alt={`${a.name} এলাকার দৃশ্য`}/>:<div className={styles.heroFallback}/>}<div className={styles.heroShade}/>
-      {a.image_url&&a.image_credit&&<div className={styles.credit}>ছবি: {a.image_credit}{a.image_license?` · ${a.image_license}`:''}{a.image_source_url&&<> · <a href={a.image_source_url} target="_blank" rel="noopener noreferrer">উৎস</a></>}</div>}
+      {photo?<img className={styles.heroImage} src={photo} alt={`${a.name} এলাকার দৃশ্য`}/>:<div className={styles.heroFallback}/>}<div className={styles.heroShade}/>
+      {photo&&a.image_credit&&<div className={styles.credit}>ছবি: {a.image_credit}{a.image_license?` · ${a.image_license}`:''}{a.image_source_url&&<> · <a href={a.image_source_url} target="_blank" rel="noopener noreferrer">উৎস</a></>}</div>}
       <div className={styles.heroCopy}><small>কুমিল্লা-১ · {upazila}</small><h1>{a.name}</h1><p>{a.description.split('\n')[0]}</p></div>
     </section>
 

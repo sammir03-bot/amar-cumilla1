@@ -1,6 +1,6 @@
 /* Cinematic, mobile-first homepage layer (demo v3 applied to the real homepage).
    Pure CSS + a small client component (home-cinematic.tsx). No new dependencies.
-   Brand palette matches home-modern.module.css: deep green, gold, cream. */
+   Brand palette matches the portal: deep green, gold, cream. */
 
 /* ---------- Hero: letterbox intro, film grain, line-by-line reveal, Ken Burns ---------- */
 .barTop,.barBottom{position:absolute;left:0;right:0;height:8dvh;min-height:34px;background:#02120d;z-index:6;pointer-events:none;animation:cineBarOpen 1.15s .3s cubic-bezier(.7,0,.2,1) forwards}
@@ -16,17 +16,10 @@
 .kenburns{animation:cineKenBurns 20s ease-in-out infinite alternate}
 @keyframes cineKenBurns{from{transform:scale(1)}to{transform:scale(1.09)}}
 
-/* ---------- Hero stats strip (real, data-driven counts) ---------- */
-.stats{background:linear-gradient(150deg,#00382a,#00573f 55%,#003527);color:#fff;padding:30px 20px 34px;border-top:1px solid rgba(239,196,81,.35)}
-.statsGrid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.stat{text-align:center;min-width:0}
-.stat strong{display:block;font-size:clamp(30px,5vw,52px);font-weight:1000;line-height:1.15;color:#ffe58b}
-.stat span{display:block;margin-top:6px;font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.85)}
-
-/* ---------- Scroll journey: pinned 4-scene film (progressive enhancement) ----------
+/* ---------- Scroll journey: pinned photo story (progressive enhancement) ----------
    Default (no JS / reduced motion): scenes stack one after another, all visible.
    With JS: the section pins and scenes crossfade with a slow camera zoom-out. */
-.journey{position:relative;background:#02120d}
+.journey{position:relative;padding:0;background:#02120d}
 .journeySticky{position:relative}
 .scene{position:relative;height:62dvh;min-height:380px;overflow:hidden;margin:0}
 .scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -36,7 +29,7 @@
 .sceneCopy h2{margin:8px 0;font-size:clamp(30px,6vw,58px);line-height:1.2;color:#fff}
 .sceneCopy p{margin:0!important;color:rgba(255,255,255,.9)!important;font-size:16px!important;line-height:1.65!important}
 .journeyHud{display:none}
-.journeyOn{height:420dvh}
+.journeyOn{height:215dvh}
 .journeyOn .journeySticky{position:sticky;top:0;height:100dvh;overflow:hidden}
 .journeyOn .scene{position:absolute;inset:0;height:auto;min-height:0;opacity:0;transition:opacity .7s ease;pointer-events:none}
 .journeyOn .sceneActive{opacity:1;pointer-events:auto}
@@ -44,50 +37,23 @@
 @keyframes cineZoomOut{from{transform:scale(1.13)}to{transform:scale(1)}}
 .journeyOn .sceneCopy{bottom:88px}
 .journeyOn .journeyHud{display:flex;position:absolute;left:20px;right:20px;bottom:20px;z-index:5;align-items:center;gap:14px;color:#fff}
-.journeyCount{font-size:13px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
 .journeyProgress{flex:1;height:3px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
 .journeyProgress i{display:block;height:100%;background:#efc451;transition:width .5s ease}
-.journeyDots{display:flex;gap:7px}
-.journeyDots b{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
-.journeyDots b.dotOn{background:#efc451}
 
-/* ---------- Reveal on scroll (armed only by JS, visible by default) ---------- */
-.cineArmed{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
-.cineArmed.cineIn{opacity:1;transform:none}
 
-/* ---------- Area filter chips ---------- */
-.areaFilters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
-.chip{min-height:48px;padding:10px 22px;border-radius:999px;border:1.5px solid #0a6045;background:#fff;color:#0a6045;font-weight:800;font-size:15px;cursor:pointer}
-.chipActive{background:#005a3d;color:#fff;border-color:#005a3d}
-
-/* ---------- Mobile-first adjustments (phones are the main audience) ---------- */
-@media(max-width:600px){
-  .hero{min-height:96dvh;display:flex;flex-direction:column;justify-content:center}
-  .hero .collage{aspect-ratio:1/1.02;height:auto;margin-top:20px;width:100%}
-  .hero .collage figure:first-of-type{width:100%;height:66%}
-  .hero .collage figure:last-of-type{width:48%;height:42%}
-  .cta{width:100%;justify-content:center;min-height:52px;font-size:17px;border-radius:10px}
-  .stats{padding:26px 16px 30px}
-  .statsGrid{grid-template-columns:1fr 1fr;gap:22px 12px}
-  .stat strong{font-size:36px}
-  .stat span{font-size:13px}
-  .scene{height:78dvh;min-height:420px}
-  .sceneCopy{bottom:22px}
-  .sceneCopy h2{font-size:32px}
-  .sceneCopy p{font-size:15px!important}
-  .journeyOn{height:460dvh}
-  .journeyOn .sceneCopy{bottom:82px}
-  .chip{flex:1 1 auto;text-align:center}
+@media (max-width: 600px) {
+  .scene { height: 64svh; min-height: 340px; }
+  .sceneCopy { bottom: 22px; }
+  .journeyOn .sceneCopy { bottom: 64px; }
 }
 
-@media(prefers-reduced-motion:reduce){
-  .barTop,.barBottom{display:none}
-  .lineA,.lineB,.lineC{opacity:1;animation:none}
-  .kenburns{animation:none}
-  .cineArmed{opacity:1;transform:none;transition:none}
-  .journeyOn{height:auto}
-  .journeyOn .journeySticky{position:relative;height:auto;overflow:visible}
-  .journeyOn .scene{position:relative;opacity:1;pointer-events:auto;height:62dvh}
-  .journeyOn .sceneActive img{animation:none}
-  .journeyOn .journeyHud{display:none}
+@media (prefers-reduced-motion: reduce) {
+  .barTop, .barBottom { display: none; }
+  .lineA, .lineB, .lineC { opacity: 1; animation: none; }
+  .kenburns { animation: none; }
+  .journeyOn { height: auto; }
+  .journeyOn .journeySticky { position: relative; height: auto; overflow: visible; }
+  .journeyOn .scene { position: relative; opacity: 1; pointer-events: auto; height: 62svh; }
+  .journeyOn .sceneActive img { animation: none; }
+  .journeyOn .journeyHud { display: none; }
 }
