@@ -1,5 +1,6 @@
 import {Suspense} from 'react';
 import HomeHero, {featureLinks} from './home-hero';
+import {CineEffects,ScrollJourney,AreasExplorer} from './home-cinematic';
 import ContentImage from '../components/content-image';
 import {postCoverPath} from '../lib/post-cover';
 import type {Metadata} from 'next';
@@ -9,6 +10,7 @@ import {getElectionOverview,getElectionSettings} from '../lib/election';
 import {getProfiles,profileArea,profilePhotos} from '../lib/profiles';
 import ElectionLiveRefresh from '../components/election-live-refresh';
 import styles from './home-modern.module.css';
+import cine from './home-cinematic.module.css';
 import people from './home-profiles.module.css';
 import engage from './home-engagement.module.css';
 
@@ -42,10 +44,20 @@ async function HomeSections(){
   ]);
   const responsibleItems=profileItems.filter(item=>item.profile.profile_type==='responsible');
   const candidateItems=profileItems.filter(item=>item.profile.profile_type==='candidate');
-  const featuredAreas=['municipality','gouripur','manikarchar','govindapur'].map(slug=>areas.find(area=>area.slug===slug)).filter(Boolean);
+  const featuredSlugs=['municipality','gouripur','manikarchar','govindapur'];
+  const orderedAreas=[...featuredSlugs.flatMap(slug=>{const found=areas.find(area=>area.slug===slug);return found?[found]:[];}),...areas.filter(area=>!featuredSlugs.includes(area.slug))];
 
   return <>
-    <section className={styles.latestSection}>
+    <section className={cine.stats} aria-label="কুমিল্লা–১ এক নজরে">
+      <div className={cine.statsGrid}>
+        <div className={cine.stat}><strong data-cine-count={2}>২</strong><span>উপজেলা — দাউদকান্দি ও মেঘনা</span></div>
+        <div className={cine.stat}><strong data-cine-count={areas.length}>{areas.length.toLocaleString('bn-BD')}</strong><span>এলাকার তথ্য</span></div>
+        <div className={cine.stat}><strong data-cine-count={profiles.length}>{profiles.length.toLocaleString('bn-BD')}</strong><span>প্রকাশিত পরিচিতি</span></div>
+        <div className={cine.stat}><strong data-cine-count={3}>৩</strong><span>অংশগ্রহণের ফর্ম — যোগ দিন, সমস্যা জানান, মতামত দিন</span></div>
+      </div>
+    </section>
+
+    <section className={styles.latestSection} data-cine-reveal="">
       <div className={styles.sectionTop}><div><span className={styles.sectionKicker}>সর্বশেষ আপডেট</span><h2>সংবাদ ও কার্যক্রম</h2></div><Link href="/news">সব সংবাদ →</Link></div>
       <div className={styles.latestGrid}>{latest.map(({post,image})=><Link href={`/posts/${post.slug}`} className={styles.latestCard} key={post.id}><div className={styles.latestImage}>{image?<ContentImage key={image} src={image} alt={post.title}/>:<span aria-hidden="true">{post.title.trim().slice(0,1)||'ক'}</span>}</div><div className={styles.latestCopy}><small>{post.published_at?bnDate(post.published_at):'সংবাদ'}</small><h3>{post.title}</h3><p>{post.body.slice(0,120)}{post.body.length>120?'…':''}</p><b>পড়ুন →</b></div></Link>)}</div>
     </section>
@@ -67,33 +79,35 @@ async function HomeSections(){
       </section>
     </>}
 
-    <section className={`${people.peopleSection} ${people.peopleLeadership}`} aria-labelledby="leadership-title">
+    <section className={`${people.peopleSection} ${people.peopleLeadership}`} aria-labelledby="leadership-title" data-cine-reveal="">
       <div className={people.peopleHead}><div><span className={people.peopleKicker}>LOCAL LEADERSHIP</span><h2 id="leadership-title">স্থানীয় দায়িত্বশীলদের পরিচিতি</h2><p>দাউদকান্দি ও মেঘনার প্রকাশিত দায়িত্বশীলদের ছবি, দায়িত্ব, এলাকা ও সংক্ষিপ্ত পরিচয় পাশাপাশি দেখুন।</p></div><Link href="/profiles?type=responsible">সব পরিচিতি →</Link></div>
       {responsibleItems.length?<div className={people.peopleRail}>{responsibleItems.map(({profile,image})=><Link href={'/profiles/'+profile.slug} className={people.peopleCard} key={profile.id}><div className={people.peoplePhoto}>{image?<ContentImage src={image} alt={profile.name}/>:<span>{profile.name.slice(0,1)}</span>}</div><div className={people.peopleCopy}><small>স্থানীয় দায়িত্বশীল</small><h3>{profile.name}</h3>{profile.designation&&<strong>{profile.designation}</strong>}<p>{profileArea(profile)||'কুমিল্লা–১'}</p></div><div className={people.peopleBar}>বিস্তারিত পরিচিতি <b>→</b></div></Link>)}</div>:<div className={people.peopleEmpty}><strong>পরিচিতি প্রস্তুত হচ্ছে</strong><span>প্রকাশিত স্থানীয় দায়িত্বশীলদের পরিচিতি এখানে দেখা যাবে।</span></div>}
     </section>
 
     <section className={styles.motto}><span/> <p>“দাউদকান্দি ও মেঘনার তথ্য এক জায়গায়”</p> <span/></section>
 
-    <section className={`${people.peopleSection} ${people.peopleCandidates}`} aria-labelledby="candidate-title">
+    <section className={`${people.peopleSection} ${people.peopleCandidates}`} aria-labelledby="candidate-title" data-cine-reveal="">
       <div className={people.peopleHead}><div><span className={people.peopleKicker}>CANDIDATE PROFILE</span><h2 id="candidate-title">প্রার্থী পরিচিতি</h2><p>দাউদকান্দি ও মেঘনার প্রকাশিত প্রার্থীদের ছবি, এলাকা, পদবি ও বিস্তারিত পরিচয় এখানে একসঙ্গে দেখুন।</p></div><Link href="/profiles?type=candidate">সব প্রার্থী →</Link></div>
       {candidateItems.length?<div className={people.peopleRail}>{candidateItems.map(({profile,image})=><Link href={'/profiles/'+profile.slug} className={people.peopleCard} key={profile.id}><div className={people.peoplePhoto}>{image?<ContentImage src={image} alt={profile.name}/>:<span>{profile.name.slice(0,1)}</span>}</div><div className={people.peopleCopy}><small>প্রার্থী পরিচিতি</small><h3>{profile.name}</h3>{profile.designation&&<strong>{profile.designation}</strong>}<p>{profileArea(profile)||'কুমিল্লা–১'}</p></div><div className={people.peopleBar}>বিস্তারিত পরিচিতি <b>→</b></div></Link>)}</div>:<div className={people.peopleEmpty}><strong>এখনও কোনো প্রার্থী পরিচিতি প্রকাশিত হয়নি</strong><span>প্রার্থী তালিকা প্রকাশিত হলে এখানে দেখা যাবে।</span></div>}
     </section>
 
-    <section className={`${engage.section} ${styles.engagementSection}`} aria-labelledby="engagement-title">
+    <section className={`${engage.section} ${styles.engagementSection}`} aria-labelledby="engagement-title" data-cine-reveal="">
       <div className={engage.head}><span>আপনার অংশগ্রহণ</span><h2 id="engagement-title">আপনার কথা সরাসরি আমাদের কাছে</h2><p>যোগদানের আগ্রহ, এলাকার সমস্যা অথবা গঠনমূলক মতামত—সঠিক ফর্মটি বেছে পাঠান। জমা হওয়া তথ্য প্রয়োজন অনুযায়ী অনুমোদিত দায়িত্বশীলদের কাছে পৌঁছাবে।</p></div>
       <div className={engage.grid}><Link href="/join" className={`${engage.card} ${engage.join}`}><i>01</i><small>JOIN</small><h3>জামায়াতে ইসলামী সম্পর্কে জানতে ও যুক্ত হওয়ার আগ্রহ</h3><p>যোগাযোগের তথ্য ও আগ্রহ জানান। এটি সরাসরি সদস্যপদ অনুমোদন নয়।</p><b>ফর্ম খুলুন →</b></Link><Link href="/report-problem" className={`${engage.card} ${engage.problem}`}><i>02</i><small>LOCAL ISSUE</small><h3>এলাকার সমস্যা জানান</h3><p>রাস্তা, পানি, ড্রেনেজ, শিক্ষা, স্বাস্থ্য বা অন্য স্থানীয় সমস্যা বিস্তারিত লিখুন।</p><b>সমস্যা জানান →</b></Link><Link href="/feedback" className={`${engage.card} ${engage.feedback}`}><i>03</i><small>YOUR VOICE</small><h3>মতামত ও পরামর্শ দিন</h3><p>এলাকার উন্নয়ন, জনসেবা বা ওয়েবসাইট সম্পর্কে গঠনমূলক মতামত পাঠান।</p><b>মতামত দিন →</b></Link></div>
     </section>
 
-    <section className={styles.areaSection}>
+    <section className={styles.areaSection} data-cine-reveal="">
       <div className={styles.sectionTop}><div><span className={styles.sectionKicker}>দাউদকান্দি — মেঘনা</span><h2>এলাকাকে জানুন</h2></div><Link href="/areas">সব এলাকা →</Link></div>
-      <div className={styles.areaGrid}>{featuredAreas.map(area=>area&&<Link className={styles.areaCard} href={`/areas/${area.upazila}/${area.slug}`} key={area.id}>{area.image_url&&<img src={area.image_url} alt={`${area.name} এলাকার দৃশ্য`} loading="lazy"/>}<i/><div><small>{area.upazila}</small><h3>{area.name}</h3><b>তথ্য দেখুন →</b></div></Link>)}</div>
+      <AreasExplorer areas={orderedAreas.map(area=>({id:area.id,upazila:area.upazila,slug:area.slug,name:area.name,image_url:area.image_url}))}/>
     </section>
   </>;
 }
 
 export default function Home() {
   return <div className={styles.page}>
+    <CineEffects/>
     <HomeHero/>
+    <ScrollJourney/>
     <Suspense fallback={null}><HomeSections/></Suspense>
   </div>;
 }
