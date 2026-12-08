@@ -24,15 +24,18 @@ export default function PublicNavigation({items, children}: {items: readonly Ite
   return <header className={styles.header}>
     <div className={styles.inner}>
       <Link href="/" aria-label="Amar Cumilla–1 হোম" aria-current={current('/')} className={styles.brand}>
-        <img src="/logo.svg" width="36" height="36" alt=""/>
-        <strong>Amar Cumilla–1</strong>
+        <img src="/logo.svg" width="48" height="48" alt=""/>
+        <span className={styles.brandCopy}>
+          <strong lang="en">Amar Cumilla–1</strong>
+          <span>দাউদকান্দি ও মেঘনা</span>
+        </span>
       </Link>
       <nav className={styles.links} aria-label="প্রধান নেভিগেশন">
         <Link href="/#upcoming-elections" className={styles.desktopLink}>নির্বাচন</Link>
         <Link href="/news" aria-current={current('/news')}>খবর</Link>
         <Link href="/areas" className={styles.desktopLink} aria-current={current('/areas')}>এলাকা</Link>
         <Link href="/media" className={styles.desktopLink} aria-current={current('/media')}>ভিডিও ও ছবি</Link>
-        <Link href="/join" aria-current={current('/join')}>যোগ দিন</Link>
+        <Link className={styles.join} href="/join" aria-current={current('/join')}>যোগ দিন</Link>
         <details key={pathname} className={styles.menu}>
           <summary>মেনু</summary>
           <div className={styles.list}>
