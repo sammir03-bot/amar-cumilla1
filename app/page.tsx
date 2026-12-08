@@ -1,113 +1,166 @@
-import {Suspense} from 'react';
-import HomeHero, {featureLinks} from './home-hero';
-import {CineEffects,ScrollJourney,AreasExplorer} from './home-cinematic';
-import ContentImage from '../components/content-image';
-import {postCoverPath} from '../lib/post-cover';
+import {cache, Suspense} from 'react';
 import type {Metadata} from 'next';
 import Link from 'next/link';
-import {bnDate,getAreas,getHomeNews,mediaUrl,type Post} from '../lib/content';
-import {getElectionOverview,getElectionSettings} from '../lib/election';
-import {getProfiles,profileArea,profilePhotos} from '../lib/profiles';
-import ElectionLiveRefresh from '../components/election-live-refresh';
-import styles from './home-modern.module.css';
-import cine from './home-cinematic.module.css';
-import people from './home-profiles.module.css';
-import engage from './home-engagement.module.css';
+import HomeHero from './home-hero';
+import {AreasExplorer, ScrollJourney} from './home-cinematic';
+import {getAreas, getPosts} from '../lib/content';
+import {getElectionSettings} from '../lib/election';
+import {getProfiles, profilePhotos} from '../lib/profiles';
+import {approvedPortrait} from '../components/public-photo-audit';
+import {LiveElection, PeopleCards, UpcomingElections} from './portal-election';
+import {auditedCovers, getOutreachPhotos, OutreachPhotos, publishedVideos, StoryList, VideoList} from './portal-media';
+import styles from './portal.module.css';
 
-const siteUrl='https://amar-cumilla1.vercel.app';
-const title='Amar Cumilla–1 | Daudkandi & Meghna';
-const description='দাউদকান্দি ও মেঘনার প্রকাশিত সংবাদ, স্থানীয় নেতৃত্ব, কর্মসূচি, এলাকা পরিচিতি ও গুরুত্বপূর্ণ তথ্য।';
+const getLatest = cache((kind: string) => getPosts(kind));
+const getPortalProfiles = cache(getProfiles);
 
-export const metadata:Metadata={
-  title,description,
-  alternates:{canonical:siteUrl},
-  openGraph:{type:'website',locale:'bn_BD',url:siteUrl,siteName:'Amar Cumilla–1',title,description,images:[{url:`${siteUrl}/home-hero-image`,width:1600,height:900,alt:'কুমিল্লা-১ এলাকার জনজীবন ও স্থানীয় কার্যক্রম'}]},
-  twitter:{card:'summary_large_image',title,description,images:[`${siteUrl}/home-hero-image`]},
+const siteUrl = 'https://amar-cumilla1.vercel.app';
+const title = 'Amar Cumilla–1 | Daudkandi & Meghna';
+const description = 'দাউদকান্দি ও মেঘনার প্রকাশিত সংবাদ, স্থানীয় নেতৃত্ব, কর্মসূচি, এলাকা পরিচিতি ও গুরুত্বপূর্ণ তথ্য।';
+
+export const metadata: Metadata = {
+  title, description,
+  alternates: {canonical: siteUrl},
+  openGraph: {
+    type: 'website', locale: 'bn_BD', url: siteUrl, siteName: 'Amar Cumilla–1', title, description,
+    images: [{url: '/march-image', width: 1536, height: 1009, alt: 'দাউদকান্দিতে স্থানীয় জনসমাগম ও কার্যক্রমের দৃশ্য'}],
+  },
+  twitter: {card: 'summary_large_image', title, description, images: ['/march-image']},
 };
 
-export const dynamic='force-dynamic';
+export const dynamic = 'force-dynamic';
 
-async function postImage(post:Post){
-  const raw=postCoverPath(post);
-  return raw?await mediaUrl(raw):null;
+async function ElectionAndLeadership({section}: {section: 'election' | 'leadership'}) {
+  const [profiles, settings] = await Promise.all([
+    getPortalProfiles().catch(() => null),
+    section === 'election' ? getElectionSettings().catch(() => null) : null,
+  ]);
+  const relevant = (profiles ?? []).filter(profile => section === 'election' ?
+    profile.profile_type === 'candidate' : profile.profile_type === 'responsible');
+  const orderedProfiles = [...relevant.filter(profile => profile.featured), ...relevant.filter(profile => !profile.featured)];
+  const selected = section === 'election' ? orderedProfiles : orderedProfiles.slice(0, 4);
+  const reviewed = selected.filter(approvedPortrait);
+  const photos = reviewed.length ? await profilePhotos(reviewed) : [];
+  const images = new Map(photos.map(({profile, image}) => [profile.id, image]));
+  const items = selected.map(profile => ({profile, image: images.get(profile.id) ?? null}));
+  if (section === 'election') return <>
+    <UpcomingElections items={items} settings={settings}/>
+    <Suspense fallback={null}><LiveElection settings={settings}/></Suspense>
+  </>;
+  return <section className={`${styles.shell} ${styles.section}`} id="leadership" aria-labelledby="leadership-title">
+    <div className={styles.heading}>
+      <h2 id="leadership-title">স্থানীয় দায়িত্বশীলদের পরিচিতি</h2>
+      <Link className={styles.softButton} href="/profiles?type=responsible">সব পরিচিতি <span aria-hidden="true">→</span></Link>
+    </div>
+    {items.length ? <PeopleCards items={items}/> : <p className={styles.empty}>
+      {profiles ? 'প্রকাশিত স্থানীয় দায়িত্বশীলদের পরিচিতি এখানে দেখা যাবে।' : 'পরিচিতির তথ্য আনা যায়নি।'}
+    </p>}
+  </section>;
 }
 
-async function HomeSections(){
-  const [news,areas,electionSettings,profiles]=await Promise.all([
-    getHomeNews(),getAreas(),getElectionSettings(),getProfiles(),
-  ]);
-  const liveElection=!!electionSettings?.live_mode&&!!electionSettings?.public_enabled;
-  const electionOverview=liveElection?await getElectionOverview():[];
-  const [latest,profileItems]=await Promise.all([
-    Promise.all(news.map(async post=>({post,image:await postImage(post)}))),
-    profilePhotos(profiles.filter(p=>p.featured)),
-  ]);
-  const responsibleItems=profileItems.filter(item=>item.profile.profile_type==='responsible');
-  const candidateItems=profileItems.filter(item=>item.profile.profile_type==='candidate');
-  const featuredSlugs=['municipality','gouripur','manikarchar','govindapur'];
-  const orderedAreas=[...featuredSlugs.flatMap(slug=>{const found=areas.find(area=>area.slug===slug);return found?[found]:[];}),...areas.filter(area=>!featuredSlugs.includes(area.slug))];
-
-  return <>
-    <section className={cine.stats} aria-label="কুমিল্লা–১ এক নজরে">
-      <div className={cine.statsGrid}>
-        <div className={cine.stat}><strong data-cine-count={2}>২</strong><span>উপজেলা — দাউদকান্দি ও মেঘনা</span></div>
-        <div className={cine.stat}><strong data-cine-count={areas.length}>{areas.length.toLocaleString('bn-BD')}</strong><span>এলাকার তথ্য</span></div>
-        <div className={cine.stat}><strong data-cine-count={profiles.length}>{profiles.length.toLocaleString('bn-BD')}</strong><span>প্রকাশিত পরিচিতি</span></div>
-        <div className={cine.stat}><strong data-cine-count={3}>৩</strong><span>অংশগ্রহণের ফর্ম — যোগ দিন, সমস্যা জানান, মতামত দিন</span></div>
-      </div>
-    </section>
-
-    <section className={styles.latestSection} data-cine-reveal="">
-      <div className={styles.sectionTop}><div><span className={styles.sectionKicker}>সর্বশেষ আপডেট</span><h2>সংবাদ ও কার্যক্রম</h2></div><Link href="/news">সব সংবাদ →</Link></div>
-      <div className={styles.latestGrid}>{latest.map(({post,image})=><Link href={`/posts/${post.slug}`} className={styles.latestCard} key={post.id}><div className={styles.latestImage}>{image?<ContentImage key={image} src={image} alt={post.title}/>:<span aria-hidden="true">{post.title.trim().slice(0,1)||'ক'}</span>}</div><div className={styles.latestCopy}><small>{post.published_at?bnDate(post.published_at):'সংবাদ'}</small><h3>{post.title}</h3><p>{post.body.slice(0,120)}{post.body.length>120?'…':''}</p><b>পড়ুন →</b></div></Link>)}</div>
-    </section>
-
-    <nav className={styles.mobileShortcuts} aria-label="এলাকার তথ্য">
-      {featureLinks.slice(1).map(({href,title}) => <Link key={href} href={href}>{title}</Link>)}
-    </nav>
-    {liveElection&&<>
-      <ElectionLiveRefresh seconds={15}/>
-      <section className={styles.liveTakeover} aria-labelledby="live-result-title">
-        <div className={styles.liveTakeoverHead}><div><span className={styles.liveBadge}><i/> LIVE RESULT</span><h2 id="live-result-title">{electionSettings?.headline}</h2><p>দাউদকান্দি ও মেঘনার ইউনিয়নভিত্তিক ফলাফল। নতুন কেন্দ্রের ফল সংরক্ষণ হলে এই অংশ স্বয়ংক্রিয়ভাবে আপডেট হবে।</p></div><Link href="/election">সব ইউনিয়নের ফল →</Link></div>
-        {electionOverview.length?<div className={styles.liveUnionRail}>{electionOverview.slice(0,6).map(item=>{
-          const pct=item.centresTotal?Math.round(item.centresReported/item.centresTotal*100):0;
-          const leader=item.candidates[0];
-          return <Link href={`/election/${item.election.upazila}/${item.election.union_slug}`} className={styles.liveUnionCard} key={item.election.id}>
-            <small>{item.election.upazila==='daudkandi'?'দাউদকান্দি':'মেঘনা'}</small><h3>{item.election.union_name}</h3><div className={styles.liveUnionProgress}><span style={{width:`${pct}%`}}/></div><b>{item.centresReported}/{item.centresTotal} কেন্দ্র</b>{leader?<p><strong>{leader.name}</strong><span>{leader.votes.toLocaleString('bn-BD')} ভোট</span></p>:<p><strong>প্রার্থী তালিকা অপেক্ষমাণ</strong><span>ফলাফল প্রকাশের অপেক্ষায়</span></p>}<em>বিস্তারিত ফল →</em>
-          </Link>})}</div>:<div className={styles.liveEmpty}><strong>লাইভ ফলাফল চালু আছে</strong><span>ইউনিয়নভিত্তিক ফল প্রকাশ শুরু হলে এখানে দেখা যাবে।</span></div>}
-        <p className={styles.liveDisclaimer}>{electionSettings?.note}</p>
+async function NewsAndActivities() {
+  const [news, events] = await Promise.all([getLatest('news').catch(() => null), getLatest('event').catch(() => null)]);
+  const newsPosts = news?.posts.slice(0, 4) ?? [];
+  const eventPosts = events?.posts.slice(0, 4) ?? [];
+  const images = await auditedCovers([...newsPosts, ...eventPosts]);
+  return <section className={`${styles.shell} ${styles.section}`} id="updates" aria-labelledby="updates-title">
+    <div className={styles.heading}><h2 id="updates-title">সংবাদ ও কার্যক্রম</h2></div>
+    <div className={styles.editorialGrid}>
+      <section aria-labelledby="news-title">
+        <div className={styles.subhead}>
+          <h3 id="news-title">সর্বশেষ সংবাদ</h3>
+          <Link href="/news">সব সংবাদ <span aria-hidden="true">→</span></Link>
+        </div>
+        {news ? <StoryList posts={newsPosts} images={images}/> : <p className={styles.empty}>সংবাদ আনা যায়নি।</p>}
       </section>
-    </>}
+      <section aria-labelledby="activity-title">
+        <div className={styles.subhead}>
+          <h3 id="activity-title">সামাজিক কার্যক্রম</h3>
+          <Link href="/sections/event">সব কার্যক্রম <span aria-hidden="true">→</span></Link>
+        </div>
+        {events ? <StoryList posts={eventPosts} images={images}/> : <p className={styles.empty}>কার্যক্রমের তথ্য আনা যায়নি।</p>}
+      </section>
+    </div>
+  </section>;
+}
 
-    <section className={`${people.peopleSection} ${people.peopleLeadership}`} aria-labelledby="leadership-title" data-cine-reveal="">
-      <div className={people.peopleHead}><div><span className={people.peopleKicker}>LOCAL LEADERSHIP</span><h2 id="leadership-title">স্থানীয় দায়িত্বশীলদের পরিচিতি</h2><p>দাউদকান্দি ও মেঘনার প্রকাশিত দায়িত্বশীলদের ছবি, দায়িত্ব, এলাকা ও সংক্ষিপ্ত পরিচয় পাশাপাশি দেখুন।</p></div><Link href="/profiles?type=responsible">সব পরিচিতি →</Link></div>
-      {responsibleItems.length?<div className={people.peopleRail}>{responsibleItems.map(({profile,image})=><Link href={'/profiles/'+profile.slug} className={people.peopleCard} key={profile.id}><div className={people.peoplePhoto}>{image?<ContentImage src={image} alt={profile.name}/>:<span>{profile.name.slice(0,1)}</span>}</div><div className={people.peopleCopy}><small>স্থানীয় দায়িত্বশীল</small><h3>{profile.name}</h3>{profile.designation&&<strong>{profile.designation}</strong>}<p>{profileArea(profile)||'কুমিল্লা–১'}</p></div><div className={people.peopleBar}>বিস্তারিত পরিচিতি <b>→</b></div></Link>)}</div>:<div className={people.peopleEmpty}><strong>পরিচিতি প্রস্তুত হচ্ছে</strong><span>প্রকাশিত স্থানীয় দায়িত্বশীলদের পরিচিতি এখানে দেখা যাবে।</span></div>}
-    </section>
+async function AreaPortal() {
+  const areas = await getAreas().catch(() => null);
+  return <section className={styles.areaBand} id="local-areas" aria-labelledby="local-areas-title">
+    <div className={`${styles.shell} ${styles.section}`}>
+      <div className={styles.heading}>
+        <div><p className={styles.kicker}>দাউদকান্দি ও মেঘনা</p><h2 id="local-areas-title">এলাকাকে জানুন</h2></div>
+        <Link className={styles.softButton} href="/areas">এলাকার তথ্য <span aria-hidden="true">→</span></Link>
+      </div>
+      {areas ? <AreasExplorer areas={areas.map(({id, upazila, slug, name, kind}) => ({id, upazila, slug, name, kind}))}/> :
+        <p className={styles.empty}>এলাকার তথ্য আনা যায়নি।</p>}
+    </div>
+  </section>;
+}
 
-    <section className={styles.motto}><span/> <p>“দাউদকান্দি ও মেঘনার তথ্য এক জায়গায়”</p> <span/></section>
+async function HomeMedia() {
+  const [gallery, news, events, outreach] = await Promise.all([
+    getLatest('gallery').catch(() => null), getLatest('news').catch(() => null),
+    getLatest('event').catch(() => null), getOutreachPhotos().catch(() => []),
+  ]);
+  const images = await auditedCovers(outreach);
+  const videos = publishedVideos([...(gallery?.posts ?? []), ...(news?.posts ?? []), ...(events?.posts ?? [])]).slice(0, 3);
+  return <section className={`${styles.shell} ${styles.section}`} id="media" aria-labelledby="media-title">
+    <div className={styles.heading}>
+      <h2 id="media-title">ভিডিও ও ছবি</h2>
+      <Link className={styles.softButton} href="/media">মিডিয়া গ্যালারি <span aria-hidden="true">→</span></Link>
+    </div>
+    <div className={styles.mediaGrid}>
+      <section aria-labelledby="outreach-title">
+        <h3 id="outreach-title">গণসংযোগের ছবি</h3>
+        <OutreachPhotos posts={outreach} images={images}/>
+      </section>
+      <section aria-labelledby="video-title">
+        <div className={styles.subhead}><h3 id="video-title">ভিডিও</h3><Link href="/media#videos">সব ভিডিও <span aria-hidden="true">→</span></Link></div>
+        {videos.length > 0 && <VideoList videos={videos}/>}
+      </section>
+    </div>
+  </section>;
+}
 
-    <section className={`${people.peopleSection} ${people.peopleCandidates}`} aria-labelledby="candidate-title" data-cine-reveal="">
-      <div className={people.peopleHead}><div><span className={people.peopleKicker}>CANDIDATE PROFILE</span><h2 id="candidate-title">প্রার্থী পরিচিতি</h2><p>দাউদকান্দি ও মেঘনার প্রকাশিত প্রার্থীদের ছবি, এলাকা, পদবি ও বিস্তারিত পরিচয় এখানে একসঙ্গে দেখুন।</p></div><Link href="/profiles?type=candidate">সব প্রার্থী →</Link></div>
-      {candidateItems.length?<div className={people.peopleRail}>{candidateItems.map(({profile,image})=><Link href={'/profiles/'+profile.slug} className={people.peopleCard} key={profile.id}><div className={people.peoplePhoto}>{image?<ContentImage src={image} alt={profile.name}/>:<span>{profile.name.slice(0,1)}</span>}</div><div className={people.peopleCopy}><small>প্রার্থী পরিচিতি</small><h3>{profile.name}</h3>{profile.designation&&<strong>{profile.designation}</strong>}<p>{profileArea(profile)||'কুমিল্লা–১'}</p></div><div className={people.peopleBar}>বিস্তারিত পরিচিতি <b>→</b></div></Link>)}</div>:<div className={people.peopleEmpty}><strong>এখনও কোনো প্রার্থী পরিচিতি প্রকাশিত হয়নি</strong><span>প্রার্থী তালিকা প্রকাশিত হলে এখানে দেখা যাবে।</span></div>}
-    </section>
+const citizenServices = [
+  {href: '/join', title: 'যোগ দিন', description: 'জামায়াতে ইসলামী সম্পর্কে জানতে ও যুক্ত হওয়ার আগ্রহ জানান।'},
+  {href: '/report-problem', title: 'এলাকার সমস্যা জানান', description: 'রাস্তা, পানি, ড্রেনেজ, শিক্ষা, স্বাস্থ্য বা অন্য স্থানীয় সমস্যা বিস্তারিত লিখুন।'},
+  {href: '/feedback', title: 'মতামত ও পরামর্শ দিন', description: 'এলাকার উন্নয়ন, জনসেবা বা ওয়েবসাইট সম্পর্কে গঠনমূলক মতামত পাঠান।'},
+];
 
-    <section className={`${engage.section} ${styles.engagementSection}`} aria-labelledby="engagement-title" data-cine-reveal="">
-      <div className={engage.head}><span>আপনার অংশগ্রহণ</span><h2 id="engagement-title">আপনার কথা সরাসরি আমাদের কাছে</h2><p>যোগদানের আগ্রহ, এলাকার সমস্যা অথবা গঠনমূলক মতামত—সঠিক ফর্মটি বেছে পাঠান। জমা হওয়া তথ্য প্রয়োজন অনুযায়ী অনুমোদিত দায়িত্বশীলদের কাছে পৌঁছাবে।</p></div>
-      <div className={engage.grid}><Link href="/join" className={`${engage.card} ${engage.join}`}><i>01</i><small>JOIN</small><h3>জামায়াতে ইসলামী সম্পর্কে জানতে ও যুক্ত হওয়ার আগ্রহ</h3><p>যোগাযোগের তথ্য ও আগ্রহ জানান। এটি সরাসরি সদস্যপদ অনুমোদন নয়।</p><b>ফর্ম খুলুন →</b></Link><Link href="/report-problem" className={`${engage.card} ${engage.problem}`}><i>02</i><small>LOCAL ISSUE</small><h3>এলাকার সমস্যা জানান</h3><p>রাস্তা, পানি, ড্রেনেজ, শিক্ষা, স্বাস্থ্য বা অন্য স্থানীয় সমস্যা বিস্তারিত লিখুন।</p><b>সমস্যা জানান →</b></Link><Link href="/feedback" className={`${engage.card} ${engage.feedback}`}><i>03</i><small>YOUR VOICE</small><h3>মতামত ও পরামর্শ দিন</h3><p>এলাকার উন্নয়ন, জনসেবা বা ওয়েবসাইট সম্পর্কে গঠনমূলক মতামত পাঠান।</p><b>মতামত দিন →</b></Link></div>
-    </section>
-
-    <section className={styles.areaSection} data-cine-reveal="">
-      <div className={styles.sectionTop}><div><span className={styles.sectionKicker}>দাউদকান্দি — মেঘনা</span><h2>এলাকাকে জানুন</h2></div><Link href="/areas">সব এলাকা →</Link></div>
-      <AreasExplorer areas={orderedAreas.map(area=>({id:area.id,upazila:area.upazila,slug:area.slug,name:area.name,image_url:area.image_url}))}/>
-    </section>
-  </>;
+function CitizenServices() {
+  return <section className={styles.serviceBand} id="citizen-services" aria-labelledby="services-title">
+    <div className={`${styles.shell} ${styles.section}`}>
+      <div className={styles.heading}><h2 id="services-title">নাগরিক সেবা</h2></div>
+      <ul className={styles.serviceGrid}>
+        {citizenServices.map(({href, title, description}) => <li key={href}>
+          <Link className={styles.service} href={href}>
+            <div><h3>{title}</h3><p>{description}</p></div>
+            <span aria-hidden="true">→</span>
+          </Link>
+        </li>)}
+      </ul>
+    </div>
+  </section>;
 }
 
 export default function Home() {
-  return <div className={styles.page}>
-    <CineEffects/>
+  const publicSections = [
+    ['#upcoming-elections', 'নির্বাচন'], ['#updates', 'সংবাদ ও কার্যক্রম'],
+    ['#local-areas', 'এলাকা'], ['#leadership', 'নেতৃত্ব'], ['#media', 'ভিডিও ও ছবি'], ['#citizen-services', 'নাগরিক সেবা'],
+  ];
+  return <div className={styles.home}>
     <HomeHero/>
+    <nav className={`${styles.shell} ${styles.jumpLinks}`} aria-label="পোর্টালের বিভাগ">
+      {publicSections.map(([href, label]) => <a href={href} key={href}>{label}</a>)}
+    </nav>
+    <Suspense fallback={null}><ElectionAndLeadership section="election"/></Suspense>
+    <Suspense fallback={null}><NewsAndActivities/></Suspense>
+    <Suspense fallback={null}><AreaPortal/></Suspense>
+    <Suspense fallback={null}><ElectionAndLeadership section="leadership"/></Suspense>
+    <Suspense fallback={null}><HomeMedia/></Suspense>
+    <CitizenServices/>
     <ScrollJourney/>
-    <Suspense fallback={null}><HomeSections/></Suspense>
   </div>;
 }

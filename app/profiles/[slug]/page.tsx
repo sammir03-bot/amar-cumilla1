@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {getProfile,profileArea,profilePhoto} from '../../../lib/profiles';
+import {approvedPortrait} from '../../../components/public-photo-audit';
 import PublishedProfile from './published-profile';
 
 export const dynamic='force-dynamic';
@@ -21,7 +22,7 @@ export default async function ProfilePage({params}:{params:Promise<{slug:string}
  const {slug}=await params;
  const profile=await getProfile(slug);
  if(!profile)notFound();
- const image=await profilePhoto(profile);
+ const image = approvedPortrait(profile) ? await profilePhoto(profile) : null;
  const area=profileArea(profile);
  const url=`${siteUrl}/profiles/${profile.slug}`;
  const schema={

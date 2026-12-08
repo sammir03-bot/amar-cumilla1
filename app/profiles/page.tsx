@@ -1,5 +1,6 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
+import {approvedPortrait} from '../../components/public-photo-audit';
 import ContentImage from '../../components/content-image';
 import {getProfiles,profileArea,profilePhotos,type ProfileType} from '../../lib/profiles';
 import styles from './profiles.module.css';
@@ -18,7 +19,9 @@ export default async function ProfilesPage({searchParams}:{searchParams:Promise<
  const params=await searchParams;
  const type:ProfileType|undefined=params.type==='candidate'||params.type==='responsible'?params.type:undefined;
  const profiles=await getProfiles(type);
- const items=await profilePhotos(profiles);
+ const photos = await profilePhotos(profiles.filter(approvedPortrait));
+ const images = new Map(photos.map(({profile, image}) => [profile.id, image]));
+ const items = profiles.map(profile => ({profile, image: images.get(profile.id) ?? null}));
  return <div className={styles.page}>
   <section className={styles.hero}><div className={styles.heroInner}><small>People of Cumilla–1</small><h1>{type==='candidate'?'প্রার্থী পরিচিতি':type==='responsible'?'স্থানীয় দায়িত্বশীল':'পরিচিতি'}</h1><p>দাউদকান্দি ও মেঘনার প্রকাশিত প্রার্থী ও স্থানীয় দায়িত্বশীলদের যাচাইকৃত পরিচিতি, দায়িত্ব, এলাকা ও প্রয়োজনীয় তথ্য।</p></div></section>
   <nav className={styles.tabs} aria-label="পরিচিতির ধরন"><Link href="/profiles">সব</Link><Link href="/profiles?type=responsible">স্থানীয় দায়িত্বশীল</Link><Link href="/profiles?type=candidate">প্রার্থী পরিচিতি</Link></nav>

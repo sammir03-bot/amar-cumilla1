@@ -21,7 +21,7 @@ export const metadata:Metadata={
   },
   robots:{index:true,follow:true,googleBot:{index:true,follow:true,'max-image-preview':'large','max-snippet':-1,'max-video-preview':-1}},
   verification:process.env.GOOGLE_SITE_VERIFICATION?{google:process.env.GOOGLE_SITE_VERIFICATION}:undefined,
-  openGraph:{type:'website',locale:'bn_BD',url:siteUrl,siteName:'Amar Cumilla–1',title:'Amar Cumilla–1',description:'কুমিল্লা–১, দাউদকান্দি ও মেঘনার প্রকাশিত স্থানীয় ও রাজনৈতিক তথ্য।',images:[{url:'/home-hero-image',width:1600,height:900,alt:'Amar Cumilla–1'}]},
+  openGraph:{type:'website',locale:'bn_BD',url:siteUrl,siteName:'Amar Cumilla–1',title:'Amar Cumilla–1',description:'কুমিল্লা–১, দাউদকান্দি ও মেঘনার প্রকাশিত স্থানীয় ও রাজনৈতিক তথ্য।',images:[{url:'/march-image',width:1536,height:1009,alt:'Amar Cumilla–1'}]},
 };
 
 const menuItems=[

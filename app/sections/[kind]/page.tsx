@@ -2,6 +2,10 @@ import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {getPosts,kinds} from '../../../lib/content';
+import {Suspense} from 'react';
+import {getElectionOverview, getElectionSettings} from '../../../lib/election';
+import {ElectionResultLinks} from '../../portal-election';
+import styles from '../../portal.module.css';
 import {PostCards} from '../../../components/posts';
 
 export const dynamic='force-dynamic';
@@ -15,10 +19,33 @@ export async function generateMetadata({params}:{params:Promise<{kind:string}>})
  return {title,description,alternates:{canonical:url},openGraph:{type:'website',url,title,description}};
 }
 
+async function PastResults() {
+ const settings = await getElectionSettings().catch(() => undefined);
+ const published = settings?.public_enabled ? await getElectionOverview().catch(() => null) : [];
+ const past = published?.filter(row => row.centresReported > 0 &&
+   (row.election.status === 'official' || row.election.status === 'completed'));
+ return <section className={styles.section} id="past-results" aria-labelledby="past-results-title">
+   <h2 id="past-results-title">পুরনো নির্বাচনের ফলাফল</h2>
+   {past?.length ? <ElectionResultLinks rows={past}/> : <p className={styles.empty}>
+     {settings === undefined || published === null ? 'ফলাফলের তথ্য আনা যায়নি।' : 'আর্কাইভে এখনো কোনো ফলাফল প্রকাশিত হয়নি।'}
+   </p>}
+ </section>;
+}
+
 export default async function Section({params,searchParams}:{params:Promise<{kind:string}>;searchParams:Promise<{page?:string}>}){
  const {kind}=await params;
  if(!Object.hasOwn(kinds,kind))notFound();
- const page=Math.max(1,Math.floor(Number((await searchParams).page)||1));
+ const page = Math.max(1, Math.min(1000, Math.floor(Number((await searchParams).page) || 1)));
  const {posts,count}=await getPosts(kind,undefined,page);
- return <section><h1>{kinds[kind]}</h1><PostCards posts={posts}/><nav className="pagination">{page>1&&<Link href={'?page='+(page-1)}>← আগের পাতা</Link>}{page*12<count&&<Link href={'?page='+(page+1)}>পরের পাতা →</Link>}</nav></section>;
+ const pagination = <nav className="pagination" aria-label="প্রকাশনার পাতা">{page>1&&<Link href={'?page='+(page-1)}>← আগের পাতা</Link>}{page*12<count&&<Link href={'?page='+(page+1)}>পরের পাতা →</Link>}</nav>;
+ if (kind === 'archive') return <div className={`${styles.shell} ${styles.innerPage}`}>
+   <h1>{kinds.archive}</h1>
+   <Suspense fallback={null}><PastResults/></Suspense>
+   <section className={styles.section} aria-labelledby="archive-publications-title">
+     <h2 id="archive-publications-title">আর্কাইভের প্রকাশনা</h2>
+     <PostCards posts={posts}/>
+     {pagination}
+   </section>
+ </div>;
+ return <section><h1>{kinds[kind]}</h1><PostCards posts={posts}/>{pagination}</section>;
 }

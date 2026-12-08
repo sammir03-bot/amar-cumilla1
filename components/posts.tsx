@@ -1,4 +1,5 @@
 import {postCoverPath} from '../lib/post-cover';
+import {approvedPostCover, approvedPostPhoto} from './public-photo-audit';
 import ContentImage from './content-image';
 import Link from 'next/link';
 import {Post,bnDate,kinds,mediaUrl,postCoverImages} from '../lib/content';
@@ -8,7 +9,7 @@ function isExternal(path:string){return /^https:\/\//i.test(path);}
 
 export async function PostCards({posts}:{posts:Post[]}){
   if(!posts.length)return <p className="notice">এই বিভাগে এখনো কোনো তথ্য প্রকাশিত হয়নি।</p>;
-  const images=await postCoverImages(posts);
+  const images=await postCoverImages(posts.filter(post => approvedPostCover(post)));
   return <div className="grid">{posts.map(p=>{const imageUrl=images.get(p.id)??null;return <Link className={`card ${styles.card}`} key={p.id} href={'/posts/'+p.slug}>
     <div className={`${styles.cover} ${imageUrl?'':styles.coverText}`}>
       {imageUrl&&<><ContentImage key={imageUrl} className={styles.coverImage} src={imageUrl} alt={p.title}/><span className={styles.coverShade}/></>}
@@ -27,10 +28,12 @@ export async function PostCards({posts}:{posts:Post[]}){
   </Link>})}</div>;
 }
 
-export async function PostView({post:p,sign=mediaUrl}:{post:Post;sign?:(path:string)=>Promise<string|null>}){
-  const files=await Promise.all((p.media_paths??[]).map(async path=>({path,url:await sign(path)})));
-  const coverPath=postCoverPath(p);
-  const cover=coverPath?(isExternal(coverPath)?await mediaUrl(coverPath):await sign(coverPath)):null;
+export async function PostView({post:p,sign}:{post:Post;sign?:(path:string)=>Promise<string|null>}){
+  const resolveMedia = sign ?? mediaUrl;
+  const attachments = (p.media_paths ?? []).filter(path => sign || path.endsWith('.pdf') || approvedPostPhoto(p, path));
+  const files = await Promise.all(attachments.map(async path => ({path, url: await resolveMedia(path)})));
+  const coverPath = sign ? postCoverPath(p) : approvedPostCover(p);
+  const cover=coverPath?(isExternal(coverPath)?await mediaUrl(coverPath):await resolveMedia(coverPath)):null;
   const updated=p.updated_at&&p.published_at&&new Date(p.updated_at).getTime()-new Date(p.published_at).getTime()>5*60*1000;
   return <article className="prose">
     <p className="eyebrow">{kinds[p.kind]}{p.published_at?' · '+bnDate(p.published_at):''}</p>

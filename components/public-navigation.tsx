@@ -7,24 +7,31 @@ import styles from './public-navigation.module.css';
 
 type Item = readonly [string, string];
 
+const portalLinks = [
+  ['/#upcoming-elections', 'আসন্ন নির্বাচন'],
+  ['/areas', 'এলাকা'],
+  ['/media', 'ভিডিও ও ছবি'],
+  ['/sections/archive', 'নির্বাচনী আর্কাইভ'],
+] as const;
+
 export default function PublicNavigation({items, children}: {items: readonly Item[]; children: ReactNode}) {
   const pathname = usePathname();
   if (/^\/(admin|auth|login)(\/|$)/.test(pathname)) return children;
 
-  const firstLinks = ['/election', '/profiles'];
-  const menu = [...firstLinks.flatMap(path => items.filter(([href]) => href === path)),
-    ...items.filter(([href]) => !firstLinks.includes(href))];
+  const menu = [...portalLinks, ...items.filter(([href]) => !portalLinks.some(([path]) => path === href))];
   const current = (href: string) => pathname === href ? 'page' as const : undefined;
 
-  return <div className={styles.publicHeaders}>
-    {children}
-    <header className={styles.header}>
+  return <header className={styles.header}>
+    <div className={styles.inner}>
       <Link href="/" aria-label="Amar Cumilla–1 হোম" aria-current={current('/')} className={styles.brand}>
         <img src="/logo.svg" width="36" height="36" alt=""/>
         <strong>Amar Cumilla–1</strong>
       </Link>
       <nav className={styles.links} aria-label="প্রধান নেভিগেশন">
+        <Link href="/#upcoming-elections" className={styles.desktopLink}>নির্বাচন</Link>
         <Link href="/news" aria-current={current('/news')}>খবর</Link>
+        <Link href="/areas" className={styles.desktopLink} aria-current={current('/areas')}>এলাকা</Link>
+        <Link href="/media" className={styles.desktopLink} aria-current={current('/media')}>ভিডিও ও ছবি</Link>
         <Link href="/join" aria-current={current('/join')}>যোগ দিন</Link>
         <details key={pathname} className={styles.menu}>
           <summary>মেনু</summary>
@@ -34,6 +41,6 @@ export default function PublicNavigation({items, children}: {items: readonly Ite
           </div>
         </details>
       </nav>
-    </header>
-  </div>;
+    </div>
+  </header>;
 }
