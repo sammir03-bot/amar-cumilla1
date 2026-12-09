@@ -34,7 +34,7 @@ export default async function Post({params}:{params:Promise<{slug:string}>}){
     mainEntityOfPage:{'@type':'WebPage','@id':url},
     articleSection:kinds[p.kind]??p.kind,
     inLanguage:'bn-BD',
-    publisher:{'@type':'Organization',name:'Amar Cumilla–1',url:siteUrl,logo:{'@type':'ImageObject',url:`${siteUrl}/favicon`}},
+    publisher:{'@type':'Organization',name:'Amar Cumilla–1',url:siteUrl,logo:{'@type':'ImageObject',url:`${siteUrl}/icon.png`}},
   };
   const json=JSON.stringify(schema).replace(/</g,'\\u003c');
   return <section><script type="application/ld+json" dangerouslySetInnerHTML={{__html:json}}/><PostView post={p}/></section>;

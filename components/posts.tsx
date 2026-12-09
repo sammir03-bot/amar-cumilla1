@@ -16,7 +16,7 @@ export async function PostCards({posts}:{posts:Post[]}){
       {!imageUrl&&<span className={styles.coverInitial} aria-hidden="true">{p.title.trim().slice(0,1)||'ক'}</span>}
       <div className={styles.coverInner}>
         <span className={styles.coverBadge}>{kinds[p.kind]}</span>
-        {!imageUrl&&<img className={styles.coverLogo} src="/logo.svg" alt=""/>}
+        {!imageUrl&&<img className={styles.coverLogo} src="/logo-badge.webp" alt=""/>}
       </div>
     </div>
     <div className={styles.content}>
