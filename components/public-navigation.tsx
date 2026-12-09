@@ -24,7 +24,7 @@ export default function PublicNavigation({items, children}: {items: readonly Ite
   return <header className={styles.header}>
     <div className={styles.inner}>
       <Link href="/" aria-label="Amar Cumilla–1 হোম" aria-current={current('/')} className={styles.brand}>
-        <img src="/logo.svg" width="48" height="48" alt=""/>
+        <img src="/logo-badge.webp" width="48" height="48" alt=""/>
         <span className={styles.brandCopy}>
           <strong lang="en">Amar Cumilla–1</strong>
           <span>দাউদকান্দি ও মেঘনা</span>
