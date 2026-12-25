@@ -1,3 +1,4 @@
+import {unionCandidates} from '../../lib/union-candidates';
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {kinds} from '../../lib/content';
@@ -33,6 +34,13 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<{q
   failed=!!(postResult.error||profileResult.error||areaResult.error);
   posts=(postResult.data??[]) as PostResult[];
   profiles=(profileResult.data??[]) as ProfileResult[];
+  const matches = unionCandidates.filter(candidate =>
+    [candidate.name, candidate.areaName].some(value => value.normalize().includes(q.normalize())));
+  profiles = [
+    ...matches.map(c => ({id: c.profileSlug, slug: c.profileSlug, name: c.name, profile_type: 'candidate',
+      designation: c.office, area_name: c.areaName, union_name: ''})),
+    ...profiles.filter(profile => !matches.some(c => c.profileSlug === profile.slug)),
+  ];
   areas=(areaResult.data??[]) as AreaResult[];
  }
  const total=topics.length+posts.length+profiles.length+areas.length;

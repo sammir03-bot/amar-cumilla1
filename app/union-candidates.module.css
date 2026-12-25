@@ -1,8 +1,10 @@
-.band {
+.grid {
   --cand-ink: #102c23;
   --cand-green: #073c30;
   --cand-gold: #efc451;
-  --cand-cream: #f9f5e9;
+}
+.band {
+  padding-inline: 0;
   padding-block: clamp(36px, 6vw, 74px);
   background:
     radial-gradient(ellipse at 92% 0%, #1d6350 0, transparent 55%),
@@ -29,7 +31,7 @@
 .card {
   display: flex; flex-direction: column; height: 100%;
   overflow: hidden; border-radius: 16px;
-  border: 1px solid #f0dfb155;
+  border: 1.5px solid var(--cand-gold);
   background: #fffaf0; color: var(--cand-ink);
   text-decoration: none;
   transition: transform .18s ease, box-shadow .18s ease;
@@ -42,23 +44,34 @@
   object-fit: cover; object-position: center 22%;
 }
 .areaPill {
-  position: absolute; left: 10px; bottom: 10px;
+  position: absolute; left: 10px; bottom: 8px;
   max-width: calc(100% - 20px);
   padding: 4px 10px; border-radius: 999px;
   background: #073c30e6; color: #ffe9a8;
   border: 1px solid #efc45188;
   font-size: 12.5px; font-weight: 750; line-height: 1.45;
 }
-.body { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px 14px; }
+.body { display: flex; flex-direction: column; flex: 1; gap: 4px; padding: 12px; }
 .body strong { font-size: 16.5px; font-weight: 850; line-height: 1.4; overflow-wrap: anywhere; }
 .office { color: var(--cand-green); font-size: 14px; font-weight: 750; line-height: 1.5; }
-.body small { color: #4d6259; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.body small { color: #4d6259; font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 
 @media (min-width: 700px) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .body strong { font-size: 19px; }
   .areaPill { font-size: 13.5px; }
 }
-@media (min-width: 1024px) {
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.detail { margin-top: auto; padding-top: 9px; color: #09614a; font-size: 14px; font-weight: 750; }
+.card:focus-visible { outline: 3px solid #e5ad2a; outline-offset: 3px; }
+@media (max-width: 699px) {
+  .grid { gap: 12px; }
+  .head h2 { text-wrap: balance; }
+  .body { padding: 10px; }
+  .areaPill { left: 5px; max-width: calc(100% - 10px); padding: 3px 7px; border-radius: 12px; }
+  .grid li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .grid li:last-child:nth-child(odd) .card { flex-direction: row; align-items: center; }
+  .grid li:last-child:nth-child(odd) .photo { width: calc(50% - 6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card:hover { transform: none; }
 }

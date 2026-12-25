@@ -5,11 +5,11 @@ export type UnionCandidate = {
   name: string;
   office: string;
   note?: string;
-  upazila: string;
+  upazila: 'daudkandi' | 'meghna';
   areaSlug: string;
   areaName: string;
   photo: string;
-  profileSlug?: string;
+  profileSlug: string;
 };
 
 export const unionCandidates: UnionCandidate[] = [
@@ -30,6 +30,7 @@ export const unionCandidates: UnionCandidate[] = [
     areaSlug: 'maruka',
     areaName: 'মারুকা ইউনিয়ন',
     photo: '/candidate-photo/maruka',
+    profileSlug: 'candidate-mosharraf-hossain',
   },
   {
     name: 'মোহাম্মদ আক্তার সরকার',
@@ -39,6 +40,7 @@ export const unionCandidates: UnionCandidate[] = [
     areaSlug: 'maligaon',
     areaName: 'মালিগাঁও ইউনিয়ন',
     photo: '/candidate-photo/maligaon',
+    profileSlug: 'candidate-aktar-sarkar',
   },
   {
     name: 'মোঃ শাহজালাল',
@@ -48,6 +50,7 @@ export const unionCandidates: UnionCandidate[] = [
     areaSlug: 'mohammadpur-west',
     areaName: 'মোহাম্মদপুর পশ্চিম ইউনিয়ন',
     photo: '/candidate-photo/mohammadpur-west',
+    profileSlug: 'candidate-shahjalal',
   },
   {
     name: 'আলী আজম সরকার',
@@ -57,6 +60,7 @@ export const unionCandidates: UnionCandidate[] = [
     areaSlug: 'daudkandi-north',
     areaName: 'দাউদকান্দি উত্তর ইউনিয়ন',
     photo: '/candidate-photo/daudkandi-north',
+    profileSlug: 'candidate-ali-azam-sarkar',
   },
   {
     name: 'অধ্যাপক মো. শাহজালাল সুমন',
@@ -66,6 +70,7 @@ export const unionCandidates: UnionCandidate[] = [
     areaSlug: 'eliotganj-north',
     areaName: 'ইলিয়টগঞ্জ উত্তর ইউনিয়ন',
     photo: '/candidate-photo/eliotganj-north',
+    profileSlug: 'candidate-shahjalal-sumon',
   },
   {
     name: 'মো: মহিউদ্দিন',
@@ -74,6 +79,7 @@ export const unionCandidates: UnionCandidate[] = [
     areaSlug: 'padua',
     areaName: 'পদুয়া ইউনিয়ন',
     photo: '/candidate-photo/padua',
+    profileSlug: 'candidate-mohiuddin',
   },
   {
     name: 'মাওলানা মোঃ শাহজাহান তালুকদার',
@@ -83,6 +89,7 @@ export const unionCandidates: UnionCandidate[] = [
     areaSlug: 'barpara',
     areaName: 'বারপাড়া ইউনিয়ন',
     photo: '/candidate-photo/barpara',
+    profileSlug: 'candidate-shahjahan-talukdar',
   },
   {
     name: 'রেজাউল হক সরকার',
@@ -91,9 +98,14 @@ export const unionCandidates: UnionCandidate[] = [
     areaSlug: 'municipality',
     areaName: 'দাউদকান্দি পৌরসভা',
     photo: '/candidate-photo/municipality',
+    profileSlug: 'candidate-rezaul-haque-sarkar',
   },
 ];
 
 export function candidateForArea(upazila: string, slug: string) {
   return unionCandidates.find(c => c.upazila === upazila && c.areaSlug === slug) ?? null;
+}
+
+export function candidateForProfile(slug: string) {
+  return unionCandidates.find(candidate => candidate.profileSlug === slug) ?? null;
 }

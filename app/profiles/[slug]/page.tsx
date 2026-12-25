@@ -2,14 +2,38 @@ import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {getProfile,profileArea,profilePhoto} from '../../../lib/profiles';
 import {approvedPortrait} from '../../../components/public-photo-audit';
-import PublishedProfile from './published-profile';
+import {candidateForProfile} from '../../../lib/union-candidates';
+import PublishedProfile, {type ProfileDetails} from './published-profile';
 
 export const dynamic='force-dynamic';
 const siteUrl='https://amar-cumilla1.vercel.app';
 
+async function publicProfile(slug: string): Promise<ProfileDetails | null> {
+  const candidate = candidateForProfile(slug);
+  if (!candidate) return getProfile(slug);
+
+  const published = await getProfile(slug).catch(() => null);
+  return {
+    ...published,
+    slug,
+    profile_type: 'candidate',
+    name: candidate.name,
+    designation: candidate.office,
+    upazila: candidate.upazila,
+    area_name: candidate.areaName,
+    union_name: published?.union_name ?? '',
+    photo_path: null,
+    photo_url: null,
+    bio: published?.bio || [
+      `${candidate.name} ${candidate.areaName} নির্বাচনে বাংলাদেশ জামায়াতে ইসলামী মনোনীত ${candidate.office}।`,
+      candidate.note,
+    ].filter(Boolean).join('\n'),
+  };
+}
+
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
  const {slug}=await params;
- const profile=await getProfile(slug);
+ const profile=await publicProfile(slug);
  if(!profile)return {title:'পরিচিতি পাওয়া যায়নি',robots:{index:false,follow:false}};
  const area=profileArea(profile);
  const title=`${profile.name} | Amar Cumilla–1`;
@@ -20,7 +44,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 
 export default async function ProfilePage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
- const profile=await getProfile(slug);
+ const profile=await publicProfile(slug);
  if(!profile)notFound();
  const image = approvedPortrait(profile) ? await profilePhoto(profile) : null;
  const area=profileArea(profile);

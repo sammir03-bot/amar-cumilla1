@@ -34,7 +34,7 @@
   opacity: .8;
 }
 .heroInner {
-  min-height: calc(100svh - 60px);
+  min-height: calc(100svh - 126px - env(safe-area-inset-bottom));
   display: grid;
   align-content: center;
   gap: clamp(28px, 5vw, 54px);
@@ -85,7 +85,7 @@
 .electionBand { padding-inline: 0; padding-block: clamp(36px, 6vw, 74px); background: #0a3d30; color: #fff9e8; }
 .electionHead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
 .electionHead .kicker { color: #f3d57e; }
-.electionGrid, .editorialGrid, .mediaGrid { display: grid; gap: 14px; }
+.electionGrid, .editorialGrid { display: grid; gap: 14px; }
 .electionCard { padding: clamp(17px, 3vw, 28px); min-width: 0; border: 1px solid #f0dfb1; border-radius: 15px; color: var(--portal-ink); background: #fffaf0; }
 .electionCard h3 { color: var(--portal-green); margin-bottom: 12px; }
 .electionDate { margin: 0 0 12px; color: var(--portal-green); font-weight: 750; }
@@ -99,7 +99,7 @@
 
 .subhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 10px; margin-bottom: 6px; }
 .subhead > a { color: var(--portal-green); padding-inline: 8px; }
-.editorialGrid > section, .mediaGrid > section {
+.editorialGrid > section {
   background: #fffefa;
   border: 1px solid var(--portal-line);
   border-radius: 16px;
@@ -196,7 +196,6 @@
   .heroInner { min-height: min(720px, calc(100svh - 74px)); grid-template-columns: .9fr 1.1fr; align-items: center; }
   .heroCopy h1 { font-size: clamp(45px, 7.1vw, 93px); }
   .electionGrid, .editorialGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mediaGrid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .serviceGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .areaGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .areaCard { padding-inline: 13px; }
@@ -205,3 +204,8 @@
 @media (min-width: 1050px) {
   .peopleGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.editorialGrid > :only-child { grid-column: 1 / -1; }
+.homePhotos { max-width: 940px; margin-top: 36px; }
+.homePhotos h3 { margin-bottom: 14px; }
+.mediaPage .section { padding-inline: 0; }
