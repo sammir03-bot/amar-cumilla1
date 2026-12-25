@@ -47,8 +47,10 @@ export function UpcomingElections({items, settings}: {items: ProfileWithPhoto[];
             {office === 'union' && unionDay && <p className={styles.electionDate}>
               ভোটের দিন · <time dateTime={unionDay}>{bnDate(unionDay + 'T00:00:00+06:00')}</time>
             </p>}
-            {candidates.length > 0 ? <PeopleCards items={candidates}/> : <p className={styles.empty}>
-              {office === 'union' && unionDay ? 'প্রার্থী পরিচিতি প্রকাশিত হলে এখানে দেখা যাবে।' : 'নির্বাচনের তথ্য প্রকাশিত হলে এখানে দেখা যাবে।'}
+            {candidates.length > 0 ? <PeopleCards items={candidates}/> : office === 'union' ? <p className={styles.empty}>
+              জামায়াতে ইসলামী মনোনীত প্রার্থীদের পরিচিতি <a href="#union-candidates">নিচের বিভাগে দেখুন ↓</a>
+            </p> : <p className={styles.empty}>
+              নির্বাচনের তথ্য প্রকাশিত হলে এখানে দেখা যাবে।
             </p>}
           </section>;
         })}

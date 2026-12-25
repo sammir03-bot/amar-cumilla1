@@ -5,6 +5,7 @@ import {upazilaNames} from '../../../../lib/areas';
 import {getAreas,getPosts} from '../../../../lib/content';
 import {approvedAreaPhoto} from '../../../../components/public-photo-audit';
 import {PostCards} from '../../../../components/posts';
+import {candidateForArea} from '../../../../lib/union-candidates';
 import styles from '../../areas.module.css';
 
 export const dynamic='force-dynamic';
@@ -38,6 +39,7 @@ export default async function Area({params}:Props){
   const leaderIds=new Set(sortedLeaders.slice(0,6).map(p=>p.id));
   const updates=posts.filter(p=>p.kind!=='leader'&&!leaderIds.has(p.id));
   const upazila=upazilaNames[a.upazila]??a.upazila;
+  const candidate=candidateForArea(a.upazila,a.slug);
   const sections=[[a.description,'পরিচিতি'],[a.villages,'গ্রাম ও ওয়ার্ড'],[a.institutions,'শিক্ষাপ্রতিষ্ঠান ও গুরুত্বপূর্ণ স্থান'],[a.services,'জনসেবার তথ্য']] as const;
 
   return <div className={styles.page}>
@@ -48,6 +50,16 @@ export default async function Area({params}:Props){
       {photo&&a.image_credit&&<div className={styles.credit}>ছবি: {a.image_credit}{a.image_license?` · ${a.image_license}`:''}{a.image_source_url&&<> · <a href={a.image_source_url} target="_blank" rel="noopener noreferrer">উৎস</a></>}</div>}
       <div className={styles.heroCopy}><small>কুমিল্লা-১ · {upazila}</small><h1>{a.name}</h1><p>{a.description.split('\n')[0]}</p></div>
     </section>
+
+    {candidate&&<section className={styles.candidate} aria-labelledby="area-candidate-title">
+      <div className={styles.candidatePhoto}><img src={candidate.photo} alt={`${candidate.name} — ${candidate.areaName}`} loading="lazy"/></div>
+      <div className={styles.candidateCopy}>
+        <small>বাংলাদেশ জামায়াতে ইসলামী মনোনীত · {candidate.areaName}</small>
+        <h2 id="area-candidate-title">{candidate.name}</h2>
+        <p>{candidate.office}{candidate.note?` · ${candidate.note}`:''}</p>
+        <Link href="/#union-candidates">সব প্রার্থী দেখুন →</Link>
+      </div>
+    </section>}
 
     <div className={styles.grid}>{sections.map(([text,title])=>text?<article className={styles.info} key={title}><h2>{title}</h2><div className={styles.infoText}>{text}</div></article>:null)}</div>
 

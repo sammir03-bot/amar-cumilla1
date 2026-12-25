@@ -8,6 +8,7 @@ import {getElectionSettings} from '../lib/election';
 import {getProfiles, profilePhotos} from '../lib/profiles';
 import {approvedPortrait} from '../components/public-photo-audit';
 import {LiveElection, PeopleCards, UpcomingElections} from './portal-election';
+import UnionCandidates from './union-candidates';
 import {auditedCovers, getOutreachPhotos, OutreachPhotos, publishedVideos, StoryList, VideoList} from './portal-media';
 import styles from './portal.module.css';
 
@@ -36,7 +37,9 @@ async function ElectionAndLeadership({section}: {section: 'election' | 'leadersh
     section === 'election' ? getElectionSettings().catch(() => null) : null,
   ]);
   const relevant = (profiles ?? []).filter(profile => section === 'election' ?
-    profile.profile_type === 'candidate' : profile.profile_type === 'responsible');
+    // বিটেশ্বরের প্রার্থী নতুন প্রার্থী বিভাগে (UnionCandidates) দেখানো হয়, তাই এখানে বাদ।
+    profile.profile_type === 'candidate' && profile.slug !== 'candidate-cf7b2db1' :
+    profile.profile_type === 'responsible');
   const orderedProfiles = [...relevant.filter(profile => profile.featured), ...relevant.filter(profile => !profile.featured)];
   const selected = section === 'election' ? orderedProfiles : orderedProfiles.slice(0, 4);
   const reviewed = selected.filter(approvedPortrait);
@@ -147,7 +150,7 @@ function CitizenServices() {
 
 export default function Home() {
   const publicSections = [
-    ['#upcoming-elections', 'নির্বাচন'], ['#updates', 'সংবাদ ও কার্যক্রম'],
+    ['#upcoming-elections', 'নির্বাচন'], ['#union-candidates', 'আমাদের প্রার্থী'], ['#updates', 'সংবাদ ও কার্যক্রম'],
     ['#local-areas', 'এলাকা'], ['#leadership', 'নেতৃত্ব'], ['#media', 'ভিডিও ও ছবি'], ['#citizen-services', 'নাগরিক সেবা'],
   ];
   return <div className={styles.home}>
@@ -156,6 +159,7 @@ export default function Home() {
       {publicSections.map(([href, label]) => <a href={href} key={href}>{label}</a>)}
     </nav>
     <Suspense fallback={null}><ElectionAndLeadership section="election"/></Suspense>
+    <UnionCandidates/>
     <Suspense fallback={null}><NewsAndActivities/></Suspense>
     <Suspense fallback={null}><AreaPortal/></Suspense>
     <Suspense fallback={null}><ElectionAndLeadership section="leadership"/></Suspense>
