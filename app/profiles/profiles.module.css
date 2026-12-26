@@ -2,3 +2,6 @@
 .heroInner,.detailTop>*{min-width:0}.hero h1,.meta h1{line-height:1.3;letter-spacing:normal;overflow-wrap:anywhere}.tabs{flex-wrap:wrap}.tabs a{font-size:14px;white-space:nowrap}.photo img,.portrait img{object-position:center 20%}.detailTop{grid-template-columns:minmax(220px,360px) minmax(0,1fr)}.copy h2{line-height:1.45}.copy,.meta{overflow-wrap:anywhere}.section{padding:0}
 @media(max-width:900px){.detailTop{grid-template-columns:minmax(180px,280px) minmax(0,1fr)}}
 @media(max-width:650px){.hero h1,.meta h1{font-size:clamp(30px,8vw,42px)}.detailTop{grid-template-columns:minmax(0,1fr)}.bio{font-size:16px}.tabs{gap:8px}.tabs a{padding:10px 13px}}
+
+.candidates { max-width: 1180px; margin: 0 auto; padding: 24px 18px; }
+.candidates h2 { margin: 0 0 18px; font-size: clamp(24px, 4vw, 36px); line-height: 1.4; color: #073c30; }

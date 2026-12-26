@@ -2,6 +2,7 @@ import Link from 'next/link';
 import ContentImage from '../components/content-image';
 import {approvedPostCover} from '../components/public-photo-audit';
 import {bnDate, getPost, getPosts, postCoverImages, type Post} from '../lib/content';
+import {bahlulVideos, campaignVideos} from '../lib/portal-updates';
 import {videoSource} from './portal-content';
 import styles from './portal.module.css';
 
@@ -61,7 +62,7 @@ export async function getPublishedVideos() {
 }
 
 export function publishedVideos(posts: Post[]) {
-  const seen = new Set<string>();
+  const seen = new Set([...bahlulVideos, ...campaignVideos].map(video => video.url));
   return posts.flatMap(post => {
     const url = videoSource(post);
     if (!url || seen.has(url)) return [];

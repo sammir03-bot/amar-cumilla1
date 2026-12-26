@@ -1,3 +1,4 @@
+import ActivityFeed from '../../activity-feed';
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
@@ -36,8 +37,18 @@ export default async function Section({params,searchParams}:{params:Promise<{kin
  const {kind}=await params;
  if(!Object.hasOwn(kinds,kind))notFound();
  const page = Math.max(1, Math.min(1000, Math.floor(Number((await searchParams).page) || 1)));
- const {posts,count}=await getPosts(kind,undefined,page);
+ const showFeed = page === 1 && (kind === 'news' || kind === 'event');
+ const {posts,count}=await getPosts(kind,undefined,page).catch(error => {
+   if (!showFeed) throw error;
+   return {posts: [], count: 0};
+ });
  const pagination = <nav className="pagination" aria-label="প্রকাশনার পাতা">{page>1&&<Link href={'?page='+(page-1)}>← আগের পাতা</Link>}{page*12<count&&<Link href={'?page='+(page+1)}>পরের পাতা →</Link>}</nav>;
+ if (showFeed) return <div className={`${styles.shell} ${styles.innerPage}`}>
+   <h1>{kind === 'news' ? 'সংবাদ ও কার্যক্রম' : kinds.event}</h1>
+   <ActivityFeed/>
+   {posts.length > 0 && <PostCards posts={posts}/>}
+   {count > 12 && pagination}
+ </div>;
  if (kind === 'archive') return <div className={`${styles.shell} ${styles.innerPage}`}>
    <h1>{kinds.archive}</h1>
    <Suspense fallback={null}><PastResults/></Suspense>

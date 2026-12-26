@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
@@ -51,15 +52,15 @@ export default async function Area({params}:Props){
       <div className={styles.heroCopy}><small>কুমিল্লা-১ · {upazila}</small><h1>{a.name}</h1><p>{a.description.split('\n')[0]}</p></div>
     </section>
 
-    {candidate&&<section className={styles.candidate} aria-labelledby="area-candidate-title">
-      <div className={styles.candidatePhoto}><img src={candidate.photo} alt={`${candidate.name} — ${candidate.areaName}`} loading="lazy"/></div>
+    {candidate&&<Link href={`/profiles/${candidate.profileSlug}`} className={styles.candidate}>
+      <div className={styles.candidatePhoto}><Image src={candidate.photo} alt="" width={132} height={165}/></div>
       <div className={styles.candidateCopy}>
         <small>বাংলাদেশ জামায়াতে ইসলামী মনোনীত · {candidate.areaName}</small>
         <h2 id="area-candidate-title">{candidate.name}</h2>
         <p>{candidate.office}{candidate.note?` · ${candidate.note}`:''}</p>
-        <Link href="/#union-candidates">সব প্রার্থী দেখুন →</Link>
+        <span>পরিচিতি ও কার্যক্রম →</span>
       </div>
-    </section>}
+    </Link>}
 
     <div className={styles.grid}>{sections.map(([text,title])=>text?<article className={styles.info} key={title}><h2>{title}</h2><div className={styles.infoText}>{text}</div></article>:null)}</div>
 

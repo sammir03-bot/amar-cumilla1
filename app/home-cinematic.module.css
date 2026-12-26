@@ -57,3 +57,7 @@
   .journeyOn .sceneActive img { animation: none; }
   .journeyOn .journeyHud { display: none; }
 }
+
+@media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
+  .journeyOn .journeySticky { height: calc(100dvh - 63px - env(safe-area-inset-bottom)); }
+}

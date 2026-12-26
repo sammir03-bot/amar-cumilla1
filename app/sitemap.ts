@@ -1,3 +1,4 @@
+import {unionCandidates, candidateForProfile} from '../lib/union-candidates';
 import type {MetadataRoute} from 'next';
 import {publicDb} from '../lib/supabase';
 import {seoTopics} from '../lib/seo-topics';
@@ -14,6 +15,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
     {url:`${base}/areas`,changeFrequency:'weekly',priority:.9},
     {url:`${base}/news`,changeFrequency:'daily',priority:.9},
     {url:`${base}/profiles`,changeFrequency:'weekly',priority:.8},
+    ...unionCandidates.map(c => ({url:`${base}/profiles/${c.profileSlug}`,changeFrequency:'weekly' as const,priority:.7})),
     {url:`${base}/editorial-policy`,changeFrequency:'monthly',priority:.6},
     {url:`${base}/privacy`,changeFrequency:'monthly',priority:.5},
     {url:`${base}/sections/event`,changeFrequency:'daily',priority:.8},
@@ -39,7 +41,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
 
     const postPages=posts.map(p=>({url:`${base}/posts/${p.slug}`,lastModified:new Date(p.updated_at),changeFrequency:'weekly' as const,priority:.7}));
     const areaPages=areas.map(a=>({url:`${base}/areas/${a.upazila}/${a.slug}`,lastModified:new Date(a.updated_at),changeFrequency:'monthly' as const,priority:.6}));
-    const profilePages=profiles.map(p=>({url:`${base}/profiles/${p.slug}`,lastModified:new Date(p.updated_at),changeFrequency:'weekly' as const,priority:.7}));
+    const profilePages=profiles.filter(p=>!candidateForProfile(p.slug)).map(p=>({url:`${base}/profiles/${p.slug}`,lastModified:new Date(p.updated_at),changeFrequency:'weekly' as const,priority:.7}));
     return [...staticPages,...postPages,...areaPages,...profilePages];
   }catch{
     return staticPages;
